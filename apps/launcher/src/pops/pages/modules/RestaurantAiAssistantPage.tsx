@@ -10,10 +10,12 @@ import {
   listRestaurantAiConversations,
 } from "../../api/restaurantAi";
 import {
+  contentForSpeech,
+  RestaurantAiMessageContent,
+} from "../../components/RestaurantAiMessageContent";
+import {
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
-  pauseSpeaking,
-  resumeSpeaking,
   speakText,
   startVoiceListening,
   stopSpeaking,
@@ -64,7 +66,6 @@ function hasPerm(permissions: string[] | undefined, needed?: string[]): boolean 
   if (!needed || needed.length === 0) return true;
   const perms = permissions ?? [];
   if (perms.includes("*") || perms.includes("pops.users.manage") || perms.includes("pops.ai.assistant")) {
-    // Still respect domain tools for suggestion relevance when possible
     if (needed.includes("pops.accounting.manage")) {
       return perms.includes("*") || perms.includes("pops.accounting.manage") || perms.includes("pops.users.manage");
     }
@@ -91,7 +92,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [speaking, setSpeaking] = useState(false);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
   const listenHandleRef = useRef<{ stop: () => void } | null>(null);
 
   const statusQuery = useQuery({
@@ -130,10 +131,6 @@ export function RestaurantAiAssistantPage(): JSX.Element {
       setDraft("");
       await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
       await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversation", res.conversationId] });
-      if (isSpeechSynthesisSupported()) {
-        speakText(res.message.content, locale as SpeechLocale);
-        setSpeaking(true);
-      }
     },
   });
 
@@ -145,13 +142,27 @@ export function RestaurantAiAssistantPage(): JSX.Element {
     const trimmed = question.trim();
     if (!trimmed || !branch?.code || chatMutation.isPending) return;
     stopSpeaking();
-    setSpeaking(false);
+    setSpeakingId(null);
     chatMutation.mutate(trimmed);
+  }
+
+  function toggleSpeak(message: RestaurantAiMessage): void {
+    if (!isSpeechSynthesisSupported()) return;
+    if (speakingId === message.id) {
+      stopSpeaking();
+      setSpeakingId(null);
+      return;
+    }
+    stopSpeaking();
+    setSpeakingId(message.id);
+    speakText(contentForSpeech(message.content), locale as SpeechLocale, {
+      onEnd: () => setSpeakingId((cur) => (cur === message.id ? null : cur)),
+    });
   }
 
   async function startNewConversation(): Promise<void> {
     stopSpeaking();
-    setSpeaking(false);
+    setSpeakingId(null);
     const created = await createRestaurantAiConversation({
       branchCode: branch?.code,
       locale,
@@ -167,7 +178,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
       return;
     }
     stopSpeaking();
-    setSpeaking(false);
+    setSpeakingId(null);
     await deleteRestaurantAiConversation(conversationId);
     setConversationId(null);
     await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
@@ -209,6 +220,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   }
 
   const openaiConfigured = statusQuery.data?.openaiConfigured;
+  const canSpeak = isSpeechSynthesisSupported();
 
   return (
     <div className="space-y-4">
@@ -314,13 +326,40 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                 messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`max-w-[90%] rounded-2xl px-3 py-2 text-sm ${
-                      m.role === "user"
-                        ? "ml-auto bg-[color:var(--brand)] text-white"
-                        : "mr-auto bg-white text-[color:var(--ink)] shadow-sm dark:bg-slate-900 dark:text-slate-100"
+                    className={`max-w-[92%] ${
+                      m.role === "user" ? "ml-auto" : "mr-auto"
                     }`}
                   >
-                    <div className="whitespace-pre-wrap">{m.content}</div>
+                    <div
+                      className={`rounded-2xl px-3 py-2 text-sm ${
+                        m.role === "user"
+                          ? "bg-[color:var(--brand)] text-white"
+                          : "bg-white text-[color:var(--ink)] shadow-sm dark:bg-slate-900 dark:text-slate-100"
+                      }`}
+                    >
+                      {m.role === "assistant" ? (
+                        <RestaurantAiMessageContent content={m.content} />
+                      ) : (
+                        <div className="whitespace-pre-wrap">{m.content}</div>
+                      )}
+                    </div>
+                    {m.role === "assistant" && canSpeak ? (
+                      <div className="mt-1 flex items-center gap-2 pl-1">
+                        <button
+                          type="button"
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${
+                            speakingId === m.id
+                              ? "bg-[color:var(--brand)]/15 font-medium text-[color:var(--brand-dark)] dark:text-amber-300"
+                              : `${mutedClass} hover:bg-black/5 dark:hover:bg-white/5`
+                          }`}
+                          onClick={() => toggleSpeak(m)}
+                          title={speakingId === m.id ? "Stop speaking" : "Speak this reply"}
+                        >
+                          <span aria-hidden="true">{speakingId === m.id ? "■" : "▶"}</span>
+                          {speakingId === m.id ? "Stop" : "Speak"}
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 ))
               )}
@@ -372,43 +411,10 @@ export function RestaurantAiAssistantPage(): JSX.Element {
 
             <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
               {voiceError ? <span className="text-red-600">{voiceError}</span> : null}
-              {isSpeechSynthesisSupported() ? (
-                <>
-                  <button
-                    type="button"
-                    className="underline-offset-2 hover:underline"
-                    onClick={() => {
-                      const last = [...messages].reverse().find((m) => m.role === "assistant");
-                      if (!last) return;
-                      speakText(last.content, locale as SpeechLocale);
-                      setSpeaking(true);
-                    }}
-                  >
-                    Speak reply
-                  </button>
-                  <button
-                    type="button"
-                    className="underline-offset-2 hover:underline"
-                    onClick={() => {
-                      if (speaking) pauseSpeaking();
-                      else resumeSpeaking();
-                    }}
-                  >
-                    Pause / resume
-                  </button>
-                  <button
-                    type="button"
-                    className="underline-offset-2 hover:underline"
-                    onClick={() => {
-                      stopSpeaking();
-                      setSpeaking(false);
-                    }}
-                  >
-                    Stop speaking
-                  </button>
-                </>
-              ) : (
+              {!canSpeak ? (
                 <span className={mutedClass}>Text-to-speech not available in this browser.</span>
+              ) : (
+                <span className={mutedClass}>Tap Speak under a reply to hear it.</span>
               )}
               {!isSpeechRecognitionSupported() ? (
                 <span className={mutedClass}>Microphone speech-to-text not available here.</span>

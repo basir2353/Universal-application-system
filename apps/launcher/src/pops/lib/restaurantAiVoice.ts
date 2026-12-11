@@ -106,7 +106,11 @@ export function startVoiceListening(input: {
   };
 }
 
-export function speakText(text: string, locale: SpeechLocale): void {
+export function speakText(
+  text: string,
+  locale: SpeechLocale,
+  opts?: { onEnd?: () => void; onStart?: () => void },
+): void {
   if (!isSpeechSynthesisSupported()) return;
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
@@ -115,6 +119,9 @@ export function speakText(text: string, locale: SpeechLocale): void {
   const preferred =
     voices.find((v) => v.lang.toLowerCase().startsWith(locale === "ur" ? "ur" : "en")) ?? null;
   if (preferred) utter.voice = preferred;
+  utter.onstart = () => opts?.onStart?.();
+  utter.onend = () => opts?.onEnd?.();
+  utter.onerror = () => opts?.onEnd?.();
   window.speechSynthesis.speak(utter);
 }
 
