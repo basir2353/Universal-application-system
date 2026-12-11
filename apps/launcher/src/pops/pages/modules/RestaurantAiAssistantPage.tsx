@@ -14,6 +14,14 @@ import {
   RestaurantAiMessageContent,
 } from "../../components/RestaurantAiMessageContent";
 import {
+  IconMic,
+  IconMicOff,
+  IconSend,
+  IconSparkles,
+  IconSpeaker,
+  IconStop,
+} from "../../components/restaurantAiIcons";
+import {
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
   speakText,
@@ -225,7 +233,12 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="AI Assistant"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <IconSparkles className="h-5 w-5 text-[color:var(--brand)]" />
+            AI Assistant
+          </span>
+        }
         subtitle="Ask questions about live restaurant sales, inventory, kitchen pace, and accounting — answers use verified backend data."
       />
 
@@ -355,7 +368,11 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                           onClick={() => toggleSpeak(m)}
                           title={speakingId === m.id ? "Stop speaking" : "Speak this reply"}
                         >
-                          <span aria-hidden="true">{speakingId === m.id ? "■" : "▶"}</span>
+                          {speakingId === m.id ? (
+                            <IconStop className="h-3 w-3" />
+                          ) : (
+                            <IconSpeaker className="h-3 w-3" />
+                          )}
                           {speakingId === m.id ? "Stop" : "Speak"}
                         </button>
                       </div>
@@ -389,7 +406,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               />
               <button
                 type="button"
-                className={`rounded-lg border px-3 py-2 text-sm ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm ${
                   listening
                     ? "border-red-400 bg-red-50 text-red-700"
                     : "border-[color:var(--line)] text-[color:var(--ink)] dark:border-slate-700 dark:text-slate-100"
@@ -397,14 +414,16 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                 onClick={toggleMic}
                 title="Voice input"
               >
+                {listening ? <IconMicOff className="h-4 w-4" /> : <IconMic className="h-4 w-4" />}
                 {listening ? "Stop" : "Mic"}
               </button>
               <button
                 type="button"
-                className="rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
                 disabled={!draft.trim() || chatMutation.isPending || openaiConfigured === false || !branch?.code}
                 onClick={() => ask(draft)}
               >
+                <IconSend className="h-4 w-4" />
                 Send
               </button>
             </div>

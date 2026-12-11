@@ -30,6 +30,8 @@ import { PopsAlertCenter } from "../components/PopsAlertCenter";
 import { LicencePaymentAlertBanner } from "../components/LicencePaymentAlertBanner";
 import { BranchAutoConnect } from "../components/BranchAutoConnect";
 import { BranchPrintBootstrap } from "../components/BranchPrintBootstrap";
+import { RestaurantAiFloatingWidget } from "../components/RestaurantAiFloatingWidget";
+import { IconSparkles } from "../components/restaurantAiIcons";
 import { fetchBusinessProfile } from "../api/operations";
 import {
   loadPosHeaderVisible,
@@ -415,9 +417,10 @@ export function PopsShell(): JSX.Element {
                 canAccessNavPath("assistant", claims?.permissions ?? []) ? (
                   <Button
                     variant="ghost"
-                    className="h-8 px-2 text-xs"
+                    className="h-8 gap-1 px-2 text-xs"
                     onClick={() => go("/pops/assistant")}
                   >
+                    <IconSparkles className="h-3.5 w-3.5" />
                     AI Assistant
                   </Button>
                 ) : null}
@@ -558,6 +561,7 @@ export function PopsShell(): JSX.Element {
           </div>
         </main>
       </div>
+      {isRestaurantFamilySystem(systemId) ? <RestaurantAiFloatingWidget /> : null}
     </div>
   );
 }
