@@ -553,7 +553,13 @@ export function PopsShell(): JSX.Element {
           }
         >
           <div className="pops-main-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            <div className="pops-main-scroll-inner flex min-h-0 min-w-0 flex-1 flex-col">
+            <div
+              className={
+                isPosRoute
+                  ? "pops-main-scroll-inner flex min-h-0 min-w-0 flex-1 flex-col"
+                  : "pops-main-scroll-inner flex min-h-0 min-w-0 flex-1 flex-col pb-[max(5.5rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))]"
+              }
+            >
               <Suspense fallback={<RouteFallback />}>
                 <SystemRouteGuard />
               </Suspense>
