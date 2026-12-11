@@ -29,25 +29,32 @@ import {
   stopSpeaking,
   type SpeechLocale,
 } from "../../lib/restaurantAiVoice";
-import { cardClass, fieldInputClass, mutedClass, panelClass } from "../../lib/themeClasses";
-import { PageHeader } from "../../ui/PageHeader";
+import { mutedClass } from "../../lib/themeClasses";
 import { useSessionStore } from "../../../stores/sessionStore";
 import { usePopsStore } from "../../../stores/popsStore";
 
 type Suggestion = { label: string; question: string; needs?: string[] };
 
+const LOCALES: { id: RestaurantAiLocale; label: string; short: string }[] = [
+  { id: "en", label: "English", short: "EN" },
+  { id: "ur", label: "Urdu", short: "UR" },
+  { id: "ar", label: "Arabic", short: "AR" },
+  { id: "fr", label: "French", short: "FR" },
+  { id: "de", label: "German", short: "DE" },
+];
+
 const SUGGESTIONS: Suggestion[] = [
   { label: "Today’s sales", question: "How much did we sell today?" },
-  { label: "Period compare", question: "Compare this week with last week." },
+  { label: "Week compare", question: "Compare this week with last week." },
   { label: "Top products", question: "Which products are selling the most?" },
   { label: "Sales drop", question: "Why might sales have decreased recently?" },
   {
-    label: "Profit snapshot",
+    label: "Profit",
     question: "What is our current profit snapshot and any data gaps?",
     needs: ["pops.accounting.manage"],
   },
   {
-    label: "Highest expenses",
+    label: "Expenses",
     question: "What are our highest expenses this month?",
     needs: ["pops.accounting.manage"],
   },
@@ -57,12 +64,12 @@ const SUGGESTIONS: Suggestion[] = [
     needs: ["pops.inventory.manage"],
   },
   {
-    label: "Purchase hint",
+    label: "Buy next",
     question: "Based on low stock alerts, what should we consider purchasing?",
     needs: ["pops.inventory.manage"],
   },
-  { label: "Busiest hours", question: "What are our busiest sales hours?" },
-  { label: "Kitchen delays", question: "Where are kitchen delays occurring?" },
+  { label: "Busy hours", question: "What are our busiest sales hours?" },
+  { label: "Kitchen", question: "Where are kitchen delays occurring?" },
   {
     label: "Waste",
     question: "Which items show high recorded wastage?",
@@ -89,6 +96,20 @@ function hasPerm(permissions: string[] | undefined, needed?: string[]): boolean 
   return needed.some((p) => perms.includes(p));
 }
 
+function TypingDots(): JSX.Element {
+  return (
+    <div className="inline-flex items-center gap-1 px-1 py-0.5" aria-label="Thinking">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="h-1.5 w-1.5 animate-pulse rounded-full bg-[color:var(--brand)]"
+          style={{ animationDelay: `${i * 160}ms` }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function RestaurantAiAssistantPage(): JSX.Element {
   const queryClient = useQueryClient();
   const claims = useSessionStore((s) => s.claims);
@@ -101,28 +122,34 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const [listening, setListening] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [pendingUser, setPendingUser] = useState<string | null>(null);
   const listenHandleRef = useRef<{ stop: () => void } | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<HTMLTextAreaElement | null>(null);
 
   const statusQuery = useQuery({
     queryKey: ["restaurant-ai-status"],
     queryFn: fetchRestaurantAiStatus,
+    staleTime: 60_000,
   });
 
   const conversationsQuery = useQuery({
     queryKey: ["restaurant-ai-conversations"],
     queryFn: listRestaurantAiConversations,
+    staleTime: 15_000,
   });
 
   const detailQuery = useQuery({
     queryKey: ["restaurant-ai-conversation", conversationId],
     queryFn: () => fetchRestaurantAiConversation(conversationId!),
     enabled: Boolean(conversationId),
+    staleTime: 5_000,
   });
 
   const messages: RestaurantAiMessage[] = detailQuery.data?.messages ?? [];
 
   const suggestions = useMemo(
-    () => SUGGESTIONS.filter((s) => hasPerm(permissions, s.needs)),
+    () => SUGGESTIONS.filter((s) => hasPerm(permissions, s.needs)).slice(0, 8),
     [permissions],
   );
 
@@ -134,23 +161,33 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         branchCode: branch?.code ?? "",
         locale,
       }),
-    onSuccess: async (res) => {
+    onSuccess: (res) => {
       setConversationId(res.conversationId);
       setDraft("");
-      await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
-      await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversation", res.conversationId] });
+      setPendingUser(null);
+      void queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["restaurant-ai-conversation", res.conversationId],
+      });
     },
+    onError: () => setPendingUser(null),
   });
 
+  useEffect(() => () => stopSpeaking(), []);
+
   useEffect(() => {
-    return () => stopSpeaking();
-  }, []);
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages.length, pendingUser, chatMutation.isPending]);
 
   function ask(question: string): void {
     const trimmed = question.trim();
     if (!trimmed || !branch?.code || chatMutation.isPending) return;
     stopSpeaking();
     setSpeakingId(null);
+    setPendingUser(trimmed);
+    setDraft("");
     chatMutation.mutate(trimmed);
   }
 
@@ -171,25 +208,29 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   async function startNewConversation(): Promise<void> {
     stopSpeaking();
     setSpeakingId(null);
+    setPendingUser(null);
     const created = await createRestaurantAiConversation({
       branchCode: branch?.code,
       locale,
       title: "New conversation",
     });
     setConversationId(created.id);
-    await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
+    void queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
+    composerRef.current?.focus();
   }
 
   async function clearConversation(): Promise<void> {
     if (!conversationId) {
       setDraft("");
+      setPendingUser(null);
       return;
     }
     stopSpeaking();
     setSpeakingId(null);
+    setPendingUser(null);
     await deleteRestaurantAiConversation(conversationId);
     setConversationId(null);
-    await queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
+    void queryClient.invalidateQueries({ queryKey: ["restaurant-ai-conversations"] });
   }
 
   function toggleMic(): void {
@@ -201,7 +242,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
       return;
     }
     if (!isSpeechRecognitionSupported()) {
-      setVoiceError("Speech recognition is not supported in this browser.");
+      setVoiceError("Speech recognition isn’t available in this browser.");
       return;
     }
     setListening(true);
@@ -212,6 +253,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         setDraft(text);
         setListening(false);
         listenHandleRef.current = null;
+        if (text.trim()) ask(text);
       },
       onError: (message) => {
         setVoiceError(message);
@@ -229,56 +271,83 @@ export function RestaurantAiAssistantPage(): JSX.Element {
 
   const openaiConfigured = statusQuery.data?.openaiConfigured;
   const canSpeak = isSpeechSynthesisSupported();
+  const busy = chatMutation.isPending;
+  const empty = messages.length === 0 && !pendingUser;
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title={
-          <span className="inline-flex items-center gap-2">
-            <IconSparkles className="h-5 w-5 text-[color:var(--brand)]" />
-            AI Assistant
-          </span>
-        }
-        subtitle="Ask questions about live restaurant sales, inventory, kitchen pace, and accounting — answers use verified backend data."
-      />
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
+              <IconSparkles className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-[color:var(--ink)] dark:text-white">
+                AI Assistant
+              </h1>
+              <p className={`text-xs ${mutedClass}`}>
+                Live data · {branch?.name ?? "No branch"} ·{" "}
+                {statusQuery.data?.provider ? statusQuery.data.provider : "LLM"}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {LOCALES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              title={l.label}
+              onClick={() => setLocale(l.id)}
+              className={`rounded-lg px-2 py-1 text-[11px] font-semibold tracking-wide transition ${
+                locale === l.id
+                  ? "bg-[color:var(--brand)] text-white"
+                  : "bg-black/[0.04] text-[color:var(--muted)] hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10"
+              }`}
+            >
+              {l.short}
+            </button>
+          ))}
+        </div>
+      </header>
 
       {openaiConfigured === false ? (
-        <div className={`${panelClass} border border-amber-200 bg-amber-50/70 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100`}>
-          LLM is not configured or is disabled. Super Admin must enable a provider (OpenAI / OpenRouter / Groq)
-          and set the API key under{" "}
-          <strong>Super Admin → Settings → LLM / Restaurant AI</strong>
-          {statusQuery.data?.configSource === "none" && statusQuery.data?.openaiEnabled === false
-            ? " (currently disabled)."
-            : " (or set OPENAI_API_KEY on the API host)."}{" "}
-          Dashboard AI Insights cards still work from live analytics.
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+          LLM isn’t ready. Super Admin → Settings → LLM / Restaurant AI.
         </div>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className={`${panelClass} space-y-3 p-3`}>
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-sm font-semibold">Conversations</div>
+      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+        <aside className="flex min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="mb-1.5 flex items-center justify-between px-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted)]">
+              Chats
+            </span>
             <button
               type="button"
-              className="text-xs font-medium text-[color:var(--brand-dark)] underline-offset-2 hover:underline dark:text-amber-300"
+              className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:text-amber-300"
               onClick={() => void startNewConversation()}
             >
-              New
+              + New
             </button>
           </div>
-          <div className="max-h-64 space-y-1 overflow-auto">
+          <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
             {(conversationsQuery.data ?? []).length === 0 ? (
-              <p className={`text-xs ${mutedClass}`}>No saved chats yet.</p>
+              <p className={`px-2 py-3 text-center text-[11px] ${mutedClass}`}>No chats yet</p>
             ) : (
               (conversationsQuery.data ?? []).map((c) => (
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setConversationId(c.id)}
-                  className={`block w-full rounded-lg px-2 py-1.5 text-left text-xs ${
+                  onClick={() => {
+                    setConversationId(c.id);
+                    setPendingUser(null);
+                  }}
+                  className={`block w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition ${
                     conversationId === c.id
-                      ? "bg-[color:var(--brand)]/15 font-semibold text-[color:var(--ink)] dark:text-white"
-                      : "text-[color:var(--muted)] hover:bg-black/5 dark:hover:bg-white/5"
+                      ? "bg-[color:var(--brand)]/14 font-semibold text-[color:var(--ink)] dark:text-white"
+                      : "text-[color:var(--muted)] hover:bg-black/[0.04] dark:hover:bg-white/5"
                   }`}
                 >
                   {c.title}
@@ -286,71 +355,58 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               ))
             )}
           </div>
-          <label className={`block text-xs ${mutedClass}`}>
-            Voice language
-            <select
-              className={`${fieldInputClass} mt-1 w-full`}
-              value={locale}
-              onChange={(e) => setLocale(e.target.value as RestaurantAiLocale)}
+          {conversationId ? (
+            <button
+              type="button"
+              className={`mt-1 rounded-lg px-2 py-1.5 text-left text-[11px] ${mutedClass} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30`}
+              onClick={() => void clearConversation()}
             >
-              <option value="en">English</option>
-              <option value="ur">Urdu</option>
-              <option value="ar">Arabic</option>
-              <option value="fr">French</option>
-              <option value="de">German</option>
-            </select>
-          </label>
+              Delete this chat
+            </button>
+          ) : null}
         </aside>
 
-        <div className="space-y-3">
-          <div className={`${panelClass} p-3`}>
-            <div className="text-sm font-semibold">Suggested questions</div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  disabled={chatMutation.isPending || openaiConfigured === false || !branch?.code}
-                  onClick={() => ask(s.question)}
-                  className="rounded-full border border-[color:var(--line)] px-3 py-1 text-xs text-[color:var(--ink)] hover:border-[color:var(--brand)] disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className={`${cardClass} flex min-h-[22rem] flex-col p-3`}>
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <div className="text-sm font-semibold">Conversation</div>
-              <button
-                type="button"
-                className={`text-xs ${mutedClass} hover:underline`}
-                onClick={() => void clearConversation()}
-              >
-                Clear
-              </button>
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-auto rounded-lg border border-[color:var(--line)] bg-[color:var(--surface-muted,#f8fafc)] p-3 dark:border-slate-800 dark:bg-slate-950/40">
-              {messages.length === 0 ? (
-                <p className={`text-center text-sm ${mutedClass}`}>
-                  Ask a question or tap a suggestion. Answers use live branch data for{" "}
-                  <strong>{branch?.name ?? "—"}</strong>.
+        <section className="flex min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-[color:var(--line)] bg-gradient-to-b from-white to-[color:var(--surface-muted,#f8fafc)] shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+          <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
+            {empty ? (
+              <div className="mx-auto flex max-w-lg flex-col items-center px-2 py-8 text-center">
+                <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
+                  <IconSparkles className="h-6 w-6" />
+                </div>
+                <p className="text-sm font-semibold text-[color:var(--ink)] dark:text-white">
+                  Ask anything about this branch
                 </p>
-              ) : (
-                messages.map((m) => (
+                <p className={`mt-1 text-xs ${mutedClass}`}>
+                  Sales, stock, kitchen pace, profit — grounded in live POS data.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {suggestions.map((s) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      disabled={busy || openaiConfigured === false || !branch?.code}
+                      onClick={() => ask(s.question)}
+                      className="rounded-full border border-[color:var(--line)] bg-white px-3 py-1.5 text-xs font-medium text-[color:var(--ink)] shadow-sm transition hover:border-[color:var(--brand)] hover:text-[color:var(--brand-dark)] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
+                {messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`max-w-[92%] ${
-                      m.role === "user" ? "ml-auto" : "mr-auto"
+                    className={`flex max-w-[min(92%,40rem)] flex-col ${
+                      m.role === "user" ? "ml-auto items-end" : "mr-auto items-start"
                     }`}
                   >
                     <div
-                      className={`rounded-2xl px-3 py-2 text-sm ${
+                      className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         m.role === "user"
-                          ? "bg-[color:var(--brand)] text-white"
-                          : "bg-white text-[color:var(--ink)] shadow-sm dark:bg-slate-900 dark:text-slate-100"
+                          ? "rounded-br-md bg-[color:var(--brand)] text-white"
+                          : "rounded-bl-md border border-[color:var(--line)] bg-white text-[color:var(--ink)] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                       }`}
                     >
                       {m.role === "assistant" ? (
@@ -360,45 +416,70 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                       )}
                     </div>
                     {m.role === "assistant" && canSpeak ? (
-                      <div className="mt-1 flex items-center gap-2 pl-1">
-                        <button
-                          type="button"
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${
-                            speakingId === m.id
-                              ? "bg-[color:var(--brand)]/15 font-medium text-[color:var(--brand-dark)] dark:text-amber-300"
-                              : `${mutedClass} hover:bg-black/5 dark:hover:bg-white/5`
-                          }`}
-                          onClick={() => toggleSpeak(m)}
-                          title={speakingId === m.id ? "Stop speaking" : "Speak this reply"}
-                        >
-                          {speakingId === m.id ? (
-                            <IconStop className="h-3 w-3" />
-                          ) : (
-                            <IconSpeaker className="h-3 w-3" />
-                          )}
-                          {speakingId === m.id ? "Stop" : "Speak"}
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] transition ${
+                          speakingId === m.id
+                            ? "bg-[color:var(--brand)]/12 font-medium text-[color:var(--brand-dark)] dark:text-amber-300"
+                            : `${mutedClass} hover:bg-black/[0.04] dark:hover:bg-white/5`
+                        }`}
+                        onClick={() => toggleSpeak(m)}
+                      >
+                        {speakingId === m.id ? (
+                          <IconStop className="h-3 w-3" />
+                        ) : (
+                          <IconSpeaker className="h-3 w-3" />
+                        )}
+                        {speakingId === m.id ? "Stop" : "Speak"}
+                      </button>
                     ) : null}
                   </div>
-                ))
-              )}
-              {chatMutation.isPending ? (
-                <p className={`text-sm ${mutedClass}`}>Researching live restaurant data…</p>
-              ) : null}
-              {chatMutation.isError ? (
-                <p className="text-sm text-red-600 dark:text-red-300">
-                  {chatMutation.error instanceof Error ? chatMutation.error.message : "Chat failed"}
-                </p>
-              ) : null}
-            </div>
+                ))}
+                {pendingUser ? (
+                  <div className="ml-auto flex max-w-[min(92%,40rem)] flex-col items-end">
+                    <div className="rounded-2xl rounded-br-md bg-[color:var(--brand)] px-3.5 py-2.5 text-sm text-white opacity-90">
+                      {pendingUser}
+                    </div>
+                  </div>
+                ) : null}
+                {busy ? (
+                  <div className="mr-auto rounded-2xl rounded-bl-md border border-[color:var(--line)] bg-white px-3.5 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                    <TypingDots />
+                  </div>
+                ) : null}
+                {chatMutation.isError ? (
+                  <p className="text-sm text-red-600 dark:text-red-300">
+                    {chatMutation.error instanceof Error ? chatMutation.error.message : "Chat failed"}
+                  </p>
+                ) : null}
+              </>
+            )}
+          </div>
 
-            <div className="mt-3 flex flex-wrap items-end gap-2">
+          {!empty ? (
+            <div className="flex gap-1.5 overflow-x-auto border-t border-[color:var(--line)] px-3 py-2 dark:border-slate-800">
+              {suggestions.slice(0, 5).map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  disabled={busy || openaiConfigured === false || !branch?.code}
+                  onClick={() => ask(s.question)}
+                  className="shrink-0 rounded-full bg-black/[0.04] px-2.5 py-1 text-[11px] font-medium text-[color:var(--ink)] hover:bg-[color:var(--brand)]/12 disabled:opacity-40 dark:bg-white/5 dark:text-slate-200"
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="border-t border-[color:var(--line)] bg-white/80 p-2.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+            <div className="flex items-end gap-2 rounded-2xl border border-[color:var(--line)] bg-white p-1.5 shadow-sm focus-within:border-[color:var(--brand)] dark:border-slate-700 dark:bg-slate-950">
               <textarea
-                className={`${fieldInputClass} min-h-[2.75rem] flex-1 resize-y`}
-                rows={2}
+                ref={composerRef}
+                className="max-h-28 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-[color:var(--muted)]"
+                rows={1}
                 value={draft}
-                placeholder="Ask about sales, stock, kitchen pace…"
+                placeholder={listening ? "Listening…" : "Ask about sales, stock, kitchen…"}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
@@ -409,41 +490,29 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               />
               <button
                 type="button"
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm ${
+                className={`mb-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
                   listening
-                    ? "border-red-400 bg-red-50 text-red-700"
-                    : "border-[color:var(--line)] text-[color:var(--ink)] dark:border-slate-700 dark:text-slate-100"
+                    ? "bg-red-500 text-white"
+                    : "text-[color:var(--muted)] hover:bg-black/[0.05] dark:hover:bg-white/10"
                 }`}
                 onClick={toggleMic}
-                title="Voice input"
+                title={listening ? "Stop mic" : "Voice"}
               >
                 {listening ? <IconMicOff className="h-4 w-4" /> : <IconMic className="h-4 w-4" />}
-                {listening ? "Stop" : "Mic"}
               </button>
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--brand)] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                disabled={!draft.trim() || chatMutation.isPending || openaiConfigured === false || !branch?.code}
+                className="mb-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--brand)] text-white transition hover:opacity-95 disabled:opacity-40"
+                disabled={!draft.trim() || busy || openaiConfigured === false || !branch?.code}
                 onClick={() => ask(draft)}
+                title="Send"
               >
                 <IconSend className="h-4 w-4" />
-                Send
               </button>
             </div>
-
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-              {voiceError ? <span className="text-red-600">{voiceError}</span> : null}
-              {!canSpeak ? (
-                <span className={mutedClass}>Text-to-speech not available in this browser.</span>
-              ) : (
-                <span className={mutedClass}>Tap Speak under a reply to hear it.</span>
-              )}
-              {!isSpeechRecognitionSupported() ? (
-                <span className={mutedClass}>Microphone speech-to-text not available here.</span>
-              ) : null}
-            </div>
+            {voiceError ? <p className="mt-1.5 px-1 text-[11px] text-red-600">{voiceError}</p> : null}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

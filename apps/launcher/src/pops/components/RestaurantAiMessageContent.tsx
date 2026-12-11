@@ -127,7 +127,7 @@ function renderTextBlock(text: string): ReactNode {
 export function RestaurantAiMessageContent({ content }: { content: string }): JSX.Element {
   const blocks = parseAiContentBlocks(content);
   return (
-    <div className="space-y-2 text-sm leading-relaxed">
+    <div className="space-y-2.5 text-[13px] leading-relaxed sm:text-sm">
       {blocks.map((block, idx) => {
         if (block.type === "text") {
           return <div key={idx}>{renderTextBlock(block.text)}</div>;
@@ -135,15 +135,15 @@ export function RestaurantAiMessageContent({ content }: { content: string }): JS
         return (
           <div
             key={idx}
-            className="overflow-x-auto rounded-lg border border-[color:var(--line)] dark:border-slate-700"
+            className="overflow-x-auto rounded-xl bg-black/[0.03] dark:bg-white/[0.04]"
           >
-            <table className="min-w-full border-collapse text-left text-xs">
+            <table className="min-w-full border-collapse text-left text-[11px] sm:text-xs">
               <thead>
-                <tr className="bg-black/[0.04] dark:bg-white/[0.06]">
+                <tr>
                   {block.headers.map((h, hi) => (
                     <th
                       key={hi}
-                      className="px-2.5 py-1.5 font-semibold text-[color:var(--ink)] dark:text-slate-100"
+                      className="px-2.5 py-2 font-semibold text-[color:var(--muted)]"
                     >
                       {h}
                     </th>
@@ -152,12 +152,12 @@ export function RestaurantAiMessageContent({ content }: { content: string }): JS
               </thead>
               <tbody>
                 {block.rows.map((row, ri) => (
-                  <tr
-                    key={ri}
-                    className="border-t border-[color:var(--line)] dark:border-slate-700/80"
-                  >
+                  <tr key={ri} className="border-t border-[color:var(--line)]/70 dark:border-slate-700/60">
                     {block.headers.map((_, ci) => (
-                      <td key={ci} className="px-2.5 py-1.5 tabular-nums">
+                      <td
+                        key={ci}
+                        className="px-2.5 py-1.5 tabular-nums text-[color:var(--ink)] dark:text-slate-100"
+                      >
                         {row[ci] ?? ""}
                       </td>
                     ))}
