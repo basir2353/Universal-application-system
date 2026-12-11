@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import type { RestaurantAiLocale } from "@platform/contracts";
 import { chatRestaurantAi, fetchRestaurantAiInsights } from "../api/restaurantAi";
 import {
   contentForSpeech,
@@ -44,6 +45,7 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PanelTab>("ask");
+  const [locale, setLocale] = useState<RestaurantAiLocale>("en");
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
@@ -51,6 +53,8 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [loadOverview, setLoadOverview] = useState(false);
   const listenRef = useRef<{ stop: () => void } | null>(null);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   const overviewQuery = useQuery({
     queryKey: ["restaurant-ai-insights-float", branch?.code],
@@ -64,7 +68,7 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
       chatRestaurantAi({
         message,
         branchCode: branch?.code ?? "",
-        locale: "en",
+        locale: localeRef.current,
       }),
     onSuccess: (res) => {
       setReply(res.message.content);
@@ -105,7 +109,7 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
     }
     setListening(true);
     const handle = startVoiceListening({
-      locale: "en" as SpeechLocale,
+      locale: locale as SpeechLocale,
       onPartial: (t) => setDraft(t),
       onFinal: (t) => {
         setDraft(t);
@@ -135,7 +139,7 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
       return;
     }
     setSpeaking(true);
-    speakText(contentForSpeech(reply), "en", {
+    speakText(contentForSpeech(reply), locale as SpeechLocale, {
       onEnd: () => setSpeaking(false),
     });
   }
@@ -208,6 +212,23 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
               <IconChart className="h-3.5 w-3.5" />
               Overview
             </button>
+          </div>
+
+          <div className="border-b border-[color:var(--line)] px-3 py-1.5 dark:border-slate-700">
+            <label className={`flex items-center justify-between gap-2 text-[11px] ${mutedClass}`}>
+              Language
+              <select
+                className="rounded-md border border-[color:var(--line)] bg-transparent px-1.5 py-0.5 text-xs text-[color:var(--ink)] dark:border-slate-700 dark:text-slate-100"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as RestaurantAiLocale)}
+              >
+                <option value="en">English</option>
+                <option value="ur">Urdu</option>
+                <option value="ar">Arabic</option>
+                <option value="fr">French</option>
+                <option value="de">German</option>
+              </select>
+            </label>
           </div>
 
           <div className="max-h-[22rem] min-h-[11rem] overflow-y-auto p-3">

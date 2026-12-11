@@ -295,6 +295,9 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             >
               <option value="en">English</option>
               <option value="ur">Urdu</option>
+              <option value="ar">Arabic</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
             </select>
           </label>
         </aside>

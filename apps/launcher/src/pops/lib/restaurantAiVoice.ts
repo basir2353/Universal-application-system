@@ -1,7 +1,25 @@
-export type SpeechLocale = "en" | "ur";
+import type { RestaurantAiLocale } from "@platform/contracts";
+
+export type SpeechLocale = RestaurantAiLocale;
+
+const SPEECH_LANG: Record<SpeechLocale, string> = {
+  en: "en-US",
+  ur: "ur-PK",
+  ar: "ar-SA",
+  fr: "fr-FR",
+  de: "de-DE",
+};
+
+const VOICE_PREFIX: Record<SpeechLocale, string> = {
+  en: "en",
+  ur: "ur",
+  ar: "ar",
+  fr: "fr",
+  de: "de",
+};
 
 export function speechLangForLocale(locale: SpeechLocale): string {
-  return locale === "ur" ? "ur-PK" : "en-US";
+  return SPEECH_LANG[locale] ?? "en-US";
 }
 
 type SpeechRecognitionLike = {
@@ -60,7 +78,6 @@ export function startVoiceListening(input: {
     for (let i = 0; i < event.results.length; i++) {
       const result = event.results[i];
       const transcript = result?.[0]?.transcript ?? "";
-      // Final results typically appear last; browsers vary — treat last chunk as final when available.
       if (i === event.results.length - 1) {
         finalText = transcript;
       } else {
@@ -115,9 +132,12 @@ export function speakText(
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = speechLangForLocale(locale);
+  const prefix = VOICE_PREFIX[locale] ?? "en";
   const voices = window.speechSynthesis.getVoices();
   const preferred =
-    voices.find((v) => v.lang.toLowerCase().startsWith(locale === "ur" ? "ur" : "en")) ?? null;
+    voices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ??
+    voices.find((v) => v.lang.toLowerCase().includes(prefix)) ??
+    null;
   if (preferred) utter.voice = preferred;
   utter.onstart = () => opts?.onStart?.();
   utter.onend = () => opts?.onEnd?.();
