@@ -57,9 +57,17 @@ export function parseAiContentBlocks(content: string): Block[] {
   return blocks;
 }
 
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1");
+}
+
 function renderInline(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
-  const re = /(\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
+  // Support **bold**, *italic*, and `code` inside table cells and text.
+  const re = /(\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`)/g;
   let last = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -69,6 +77,7 @@ function renderInline(text: string): ReactNode[] {
     }
     const bold = match[2];
     const italic = match[3];
+    const code = match[4];
     if (bold) {
       parts.push(
         <strong key={`b-${key++}`} className="font-semibold">
@@ -81,11 +90,17 @@ function renderInline(text: string): ReactNode[] {
           {italic}
         </em>,
       );
+    } else if (code) {
+      parts.push(
+        <code key={`c-${key++}`} className="rounded bg-black/5 px-0.5 font-mono text-[0.92em] dark:bg-white/10">
+          {code}
+        </code>,
+      );
     }
     last = match.index + match[0].length;
   }
   if (last < text.length) parts.push(text.slice(last));
-  return parts;
+  return parts.length > 0 ? parts : [text];
 }
 
 function renderTextBlock(text: string): ReactNode {
@@ -145,7 +160,7 @@ export function RestaurantAiMessageContent({ content }: { content: string }): JS
                       key={hi}
                       className="px-2.5 py-2 font-semibold text-[color:var(--muted)]"
                     >
-                      {h}
+                      {renderInline(h)}
                     </th>
                   ))}
                 </tr>
@@ -158,7 +173,7 @@ export function RestaurantAiMessageContent({ content }: { content: string }): JS
                         key={ci}
                         className="px-2.5 py-1.5 tabular-nums text-[color:var(--ink)] dark:text-slate-100"
                       >
-                        {row[ci] ?? ""}
+                        {renderInline(row[ci] ?? "")}
                       </td>
                     ))}
                   </tr>
@@ -177,14 +192,13 @@ export function contentForSpeech(content: string): string {
   return parseAiContentBlocks(content)
     .map((b) => {
       if (b.type === "text") {
-        return b.text
-          .replace(/\*\*([^*]+)\*\*/g, "$1")
-          .replace(/\*([^*]+)\*/g, "$1")
-          .replace(/^#{1,3}\s+/gm, "");
+        return stripInlineMarkdown(b.text).replace(/^#{1,3}\s+/gm, "");
       }
-      const headerLine = b.headers.join(", ");
+      const headerLine = b.headers.map(stripInlineMarkdown).join(", ");
       const rowLines = b.rows.map((r) =>
-        b.headers.map((h, i) => `${h}: ${r[i] ?? ""}`).join("; "),
+        b.headers
+          .map((h, i) => `${stripInlineMarkdown(h)}: ${stripInlineMarkdown(r[i] ?? "")}`)
+          .join("; "),
       );
       return `${headerLine}. ${rowLines.join(". ")}`;
     })
