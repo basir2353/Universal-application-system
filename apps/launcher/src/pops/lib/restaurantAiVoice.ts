@@ -22,6 +22,40 @@ export function speechLangForLocale(locale: SpeechLocale): string {
   return SPEECH_LANG[locale] ?? "en-US";
 }
 
+/**
+ * Infer spoken language from transcript so we can update the single client locale.
+ * Arabic script → ur vs ar; Latin with FR/DE cues; otherwise English.
+ */
+export function detectLocaleFromSpeech(
+  text: string,
+  fallback: SpeechLocale = "en",
+): SpeechLocale {
+  const t = text.trim();
+  if (!t) return fallback;
+
+  if (/[\u0600-\u06FF]/.test(t)) {
+    // Urdu-specific letters / common words
+    if (/[ےھٹڈڑں]/.test(t) || /(?:^|\s)(ہے|ہیں|کیا|نہیں|ہوں|یہ|وہ)(?:\s|$)/.test(t)) {
+      return "ur";
+    }
+    return "ar";
+  }
+
+  if (/[äöüÄÖÜß]/.test(t) || /\b(und|nicht|ich|wir|der|die|das|bitte|danke)\b/i.test(t)) {
+    return "de";
+  }
+
+  if (
+    /[àâçéèêëîïôùûüÿœæ]/i.test(t) ||
+    /\b(je|vous|nous|bonjour|merci|s'il|est|pas|le|la|les)\b/i.test(t)
+  ) {
+    return "fr";
+  }
+
+  if (/[A-Za-z]/.test(t)) return "en";
+  return fallback;
+}
+
 type SpeechRecognitionLike = {
   lang: string;
   continuous: boolean;

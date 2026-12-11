@@ -22,6 +22,7 @@ import {
   IconStop,
 } from "../../components/restaurantAiIcons";
 import {
+  detectLocaleFromSpeech,
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
   speakText,
@@ -114,9 +115,12 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const queryClient = useQueryClient();
   const claims = useSessionStore((s) => s.claims);
   const branch = usePopsStore((s) => s.branch);
+  const locale = usePopsStore((s) => s.aiLocale);
+  const setAiLocale = usePopsStore((s) => s.setAiLocale);
   const permissions = claims?.permissions;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
-  const [locale, setLocale] = useState<RestaurantAiLocale>("en");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
@@ -159,7 +163,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         conversationId,
         message,
         branchCode: branch?.code ?? "",
-        locale,
+        locale: localeRef.current,
       }),
     onSuccess: (res) => {
       setConversationId(res.conversationId);
@@ -172,6 +176,15 @@ export function RestaurantAiAssistantPage(): JSX.Element {
     },
     onError: () => setPendingUser(null),
   });
+
+  function applyVoiceLocale(text: string): RestaurantAiLocale {
+    const detected = detectLocaleFromSpeech(text, localeRef.current);
+    if (detected !== localeRef.current) {
+      localeRef.current = detected;
+      setAiLocale(detected);
+    }
+    return detected;
+  }
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -211,7 +224,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
     setPendingUser(null);
     const created = await createRestaurantAiConversation({
       branchCode: branch?.code,
-      locale,
+      locale: localeRef.current,
       title: "New conversation",
     });
     setConversationId(created.id);
@@ -247,13 +260,16 @@ export function RestaurantAiAssistantPage(): JSX.Element {
     }
     setListening(true);
     const handle = startVoiceListening({
-      locale: locale as SpeechLocale,
+      locale: localeRef.current as SpeechLocale,
       onPartial: (text) => setDraft(text),
       onFinal: (text) => {
-        setDraft(text);
         setListening(false);
         listenHandleRef.current = null;
-        if (text.trim()) ask(text);
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        applyVoiceLocale(trimmed);
+        setDraft(trimmed);
+        ask(trimmed);
       },
       onError: (message) => {
         setVoiceError(message);
@@ -293,22 +309,28 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {LOCALES.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              title={l.label}
-              onClick={() => setLocale(l.id)}
-              className={`rounded-lg px-2 py-1 text-[11px] font-semibold tracking-wide transition ${
-                locale === l.id
-                  ? "bg-[color:var(--brand)] text-white"
-                  : "bg-black/[0.04] text-[color:var(--muted)] hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10"
-              }`}
-            >
-              {l.short}
-            </button>
-          ))}
+        <div className="flex flex-col items-end gap-1">
+          <span className={`text-[10px] font-medium uppercase tracking-wide ${mutedClass}`}>
+            Language
+          </span>
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
+            {LOCALES.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                title={`${l.label} — also updates automatically when you speak`}
+                onClick={() => setAiLocale(l.id)}
+                className={`rounded-lg px-2 py-1 text-[11px] font-semibold tracking-wide transition ${
+                  locale === l.id
+                    ? "bg-[color:var(--brand)] text-white"
+                    : "bg-black/[0.04] text-[color:var(--muted)] hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10"
+                }`}
+              >
+                {l.short}
+              </button>
+            ))}
+          </div>
+          <span className={`text-[10px] ${mutedClass}`}>Voice speech also updates this</span>
         </div>
       </header>
 

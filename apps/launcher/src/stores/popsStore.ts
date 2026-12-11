@@ -1,3 +1,4 @@
+import type { RestaurantAiLocale } from "@platform/contracts";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -32,11 +33,14 @@ export type PopsSessionState = {
   /** Workspace role label; API authorization remains on JWT claims. */
   displayRole: PopsRole;
   pinSession: boolean;
+  /** Single client-wide AI reply/voice language (Assistant page only). */
+  aiLocale: RestaurantAiLocale;
   setBranch: (branch: PopsBranch | null) => void;
   addBranch: (input: { name: string; city: string; code: string }) => PopsBranch;
   removeBranch: (id: string) => void;
   setDisplayRole: (role: PopsRole) => void;
   setPinSession: (value: boolean) => void;
+  setAiLocale: (locale: RestaurantAiLocale) => void;
   clearBranch: () => void;
 };
 
@@ -56,6 +60,7 @@ export const usePopsStore = create<PopsSessionState>()(
       customBranches: [],
       displayRole: "admin",
       pinSession: false,
+      aiLocale: "en",
       setBranch: (branch) => set({ branch }),
       addBranch: (input) => {
         const name = input.name.trim();
@@ -83,6 +88,7 @@ export const usePopsStore = create<PopsSessionState>()(
       },
       setDisplayRole: (displayRole) => set({ displayRole }),
       setPinSession: (pinSession) => set({ pinSession }),
+      setAiLocale: (aiLocale) => set({ aiLocale }),
       clearBranch: () => set({ branch: null }),
     }),
     {
@@ -91,6 +97,7 @@ export const usePopsStore = create<PopsSessionState>()(
         branch: s.branch,
         displayRole: s.displayRole,
         customBranches: s.customBranches,
+        aiLocale: s.aiLocale,
       }),
     },
   ),

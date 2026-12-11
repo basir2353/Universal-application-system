@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { RestaurantAiLocale } from "@platform/contracts";
 import { chatRestaurantAi, fetchRestaurantAiInsights, fetchRestaurantAiStatus } from "../api/restaurantAi";
 import {
   contentForSpeech,
@@ -19,6 +18,7 @@ import {
   IconStop,
 } from "./restaurantAiIcons";
 import {
+  detectLocaleFromSpeech,
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
   speakText,
@@ -32,14 +32,6 @@ import { useSessionStore } from "../../stores/sessionStore";
 import { usePopsStore } from "../../stores/popsStore";
 
 type PanelTab = "ask" | "overview";
-
-const LOCALES: { id: RestaurantAiLocale; short: string }[] = [
-  { id: "en", short: "EN" },
-  { id: "ur", short: "UR" },
-  { id: "ar", short: "AR" },
-  { id: "fr", short: "FR" },
-  { id: "de", short: "DE" },
-];
 
 const QUICK_ASK = [
   { label: "Today", q: "How much did we sell today?" },
@@ -67,6 +59,8 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
   const queryClient = useQueryClient();
   const claims = useSessionStore((s) => s.claims);
   const branch = usePopsStore((s) => s.branch);
+  const locale = usePopsStore((s) => s.aiLocale);
+  const setAiLocale = usePopsStore((s) => s.setAiLocale);
   const permissions = claims?.permissions ?? [];
 
   const allowed = canAccessNavPath("assistant", permissions);
@@ -74,7 +68,6 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PanelTab>("ask");
-  const [locale, setLocale] = useState<RestaurantAiLocale>("en");
   const [draft, setDraft] = useState("");
   const [listening, setListening] = useState(false);
   const [reply, setReply] = useState<string | null>(null);
@@ -132,6 +125,14 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
 
   if (!allowed || onAssistantPage) return null;
 
+  function applyVoiceLocale(text: string): void {
+    const detected = detectLocaleFromSpeech(text, localeRef.current);
+    if (detected !== localeRef.current) {
+      localeRef.current = detected;
+      setAiLocale(detected);
+    }
+  }
+
   function send(text: string): void {
     const trimmed = text.trim();
     if (!trimmed || !branch?.code || chatMutation.isPending) return;
@@ -159,13 +160,16 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
     setListening(true);
     setTab("ask");
     const handle = startVoiceListening({
-      locale: locale as SpeechLocale,
+      locale: localeRef.current as SpeechLocale,
       onPartial: (t) => setDraft(t),
       onFinal: (t) => {
-        setDraft(t);
         setListening(false);
         listenRef.current = null;
-        if (t.trim()) send(t);
+        const trimmed = t.trim();
+        if (!trimmed) return;
+        applyVoiceLocale(trimmed);
+        setDraft(trimmed);
+        send(trimmed);
       },
       onError: (msg) => {
         setVoiceError(msg);
@@ -267,22 +271,12 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
                 Overview
               </button>
             </div>
-            <div className="flex gap-0.5">
-              {LOCALES.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                    locale === l.id
-                      ? "bg-[color:var(--brand)] text-white"
-                      : `${mutedClass} hover:bg-black/[0.05] dark:hover:bg-white/10`
-                  }`}
-                  onClick={() => setLocale(l.id)}
-                >
-                  {l.short}
-                </button>
-              ))}
-            </div>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${mutedClass}`}
+              title="Change language on AI Assistant page — voice also updates it"
+            >
+              {locale}
+            </span>
           </div>
 
           <div className="max-h-[20rem] min-h-[10.5rem] overflow-y-auto p-3">
