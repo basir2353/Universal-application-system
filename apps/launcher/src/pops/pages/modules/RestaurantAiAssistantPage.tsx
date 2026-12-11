@@ -1,6 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { RestaurantAiLocale, RestaurantAiMessage } from "@platform/contracts";
+import type {
+  RestaurantAiConversation,
+  RestaurantAiLocale,
+  RestaurantAiMessage,
+} from "@platform/contracts";
 import {
   chatRestaurantAi,
   createRestaurantAiConversation,
@@ -30,11 +34,41 @@ import {
   stopSpeaking,
   type SpeechLocale,
 } from "../../lib/restaurantAiVoice";
-import { mutedClass } from "../../lib/themeClasses";
+import { fieldInputClass, mutedClass } from "../../lib/themeClasses";
 import { useSessionStore } from "../../../stores/sessionStore";
 import { usePopsStore } from "../../../stores/popsStore";
 
 type Suggestion = { label: string; question: string; needs?: string[] };
+
+const CHAT_PAGE_SIZE = 8;
+
+function pktDayKey(d = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+function dayKeyFromIso(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return pktDayKey(d);
+}
+
+function addDaysKey(key: string, days: number): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(Date.UTC(y!, m! - 1, d!));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function chatGroupLabel(dayKey: string, todayKey: string, yesterdayKey: string): string {
+  if (dayKey === todayKey) return "Today";
+  if (dayKey === yesterdayKey) return "Yesterday";
+  return dayKey;
+}
 
 const LOCALES: { id: RestaurantAiLocale; label: string; short: string }[] = [
   { id: "en", label: "English", short: "EN" },
@@ -127,6 +161,9 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [pendingUser, setPendingUser] = useState<string | null>(null);
+  const [chatSearch, setChatSearch] = useState("");
+  const [chatDayFilter, setChatDayFilter] = useState("");
+  const [chatVisibleCount, setChatVisibleCount] = useState(CHAT_PAGE_SIZE);
   const listenHandleRef = useRef<{ stop: () => void } | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
@@ -151,6 +188,55 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   });
 
   const messages: RestaurantAiMessage[] = detailQuery.data?.messages ?? [];
+  const todayKey = pktDayKey();
+  const yesterdayKey = addDaysKey(todayKey, -1);
+
+  const filteredChats = useMemo(() => {
+    const q = chatSearch.trim().toLowerCase();
+    const all = conversationsQuery.data ?? [];
+    return all.filter((c) => {
+      if (q && !c.title.toLowerCase().includes(q)) return false;
+      if (chatDayFilter) {
+        const day = dayKeyFromIso(c.updatedAt || c.createdAt);
+        if (day !== chatDayFilter) return false;
+      }
+      return true;
+    });
+  }, [conversationsQuery.data, chatSearch, chatDayFilter]);
+
+  const visibleChats = useMemo(
+    () => filteredChats.slice(0, chatVisibleCount),
+    [filteredChats, chatVisibleCount],
+  );
+
+  const groupedChats = useMemo(() => {
+    const groups: { label: string; items: RestaurantAiConversation[] }[] = [];
+    const map = new Map<string, RestaurantAiConversation[]>();
+    for (const c of visibleChats) {
+      const day = dayKeyFromIso(c.updatedAt || c.createdAt) || "unknown";
+      const label = chatGroupLabel(day, todayKey, yesterdayKey);
+      const list = map.get(label) ?? [];
+      list.push(c);
+      map.set(label, list);
+    }
+    // Preserve order: Today, Yesterday, then other days as they appear
+    const preferred = ["Today", "Yesterday"];
+    for (const label of preferred) {
+      const items = map.get(label);
+      if (items?.length) groups.push({ label, items });
+      map.delete(label);
+    }
+    for (const [label, items] of map) {
+      groups.push({ label, items });
+    }
+    return groups;
+  }, [visibleChats, todayKey, yesterdayKey]);
+
+  const hasMoreChats = filteredChats.length > chatVisibleCount;
+
+  useEffect(() => {
+    setChatVisibleCount(CHAT_PAGE_SIZE);
+  }, [chatSearch, chatDayFilter]);
 
   const suggestions = useMemo(
     () => SUGGESTIONS.filter((s) => hasPerm(permissions, s.needs)).slice(0, 8),
@@ -291,7 +377,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const empty = messages.length === 0 && !pendingUser;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 pb-3">
+    <div className="mx-auto flex h-[min(72vh,44rem)] w-full min-h-[28rem] max-w-6xl flex-col gap-3">
       <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -340,9 +426,9 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         </div>
       ) : null}
 
-      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-        <aside className="flex max-h-[40vh] min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 lg:max-h-none dark:border-slate-800 dark:bg-slate-900/50">
-          <div className="mb-1.5 flex items-center justify-between px-1">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="flex min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="mb-1.5 flex shrink-0 items-center justify-between px-1">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted)]">
               Chats
             </span>
@@ -354,33 +440,118 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               + New
             </button>
           </div>
-          <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
-            {(conversationsQuery.data ?? []).length === 0 ? (
-              <p className={`px-2 py-3 text-center text-[11px] ${mutedClass}`}>No chats yet</p>
-            ) : (
-              (conversationsQuery.data ?? []).map((c) => (
+
+          <div className="mb-2 shrink-0 space-y-1.5 px-0.5">
+            <input
+              type="search"
+              value={chatSearch}
+              onChange={(e) => setChatSearch(e.target.value)}
+              placeholder="Search chats…"
+              className={`${fieldInputClass} w-full !px-2 !py-1.5 text-xs`}
+            />
+            <div className="flex items-center gap-1.5">
+              <input
+                type="date"
+                value={chatDayFilter}
+                onChange={(e) => setChatDayFilter(e.target.value)}
+                className={`${fieldInputClass} min-w-0 flex-1 !px-2 !py-1.5 text-xs`}
+                title="Filter by day"
+              />
+              {chatDayFilter ? (
                 <button
-                  key={c.id}
                   type="button"
-                  onClick={() => {
-                    setConversationId(c.id);
-                    setPendingUser(null);
-                  }}
-                  className={`block w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition ${
-                    conversationId === c.id
-                      ? "bg-[color:var(--brand)]/14 font-semibold text-[color:var(--ink)] dark:text-white"
-                      : "text-[color:var(--muted)] hover:bg-black/[0.04] dark:hover:bg-white/5"
-                  }`}
+                  className={`shrink-0 rounded-md px-1.5 py-1 text-[10px] ${mutedClass} hover:bg-black/[0.04]`}
+                  onClick={() => setChatDayFilter("")}
                 >
-                  {c.title}
+                  Clear
                 </button>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <button
+                type="button"
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                  !chatDayFilter
+                    ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
+                    : mutedClass
+                }`}
+                onClick={() => setChatDayFilter("")}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                  chatDayFilter === todayKey
+                    ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
+                    : mutedClass
+                }`}
+                onClick={() => setChatDayFilter(todayKey)}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                  chatDayFilter === yesterdayKey
+                    ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
+                    : mutedClass
+                }`}
+                onClick={() => setChatDayFilter(yesterdayKey)}
+              >
+                Yesterday
+              </button>
+            </div>
+          </div>
+
+          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
+            {filteredChats.length === 0 ? (
+              <p className={`px-2 py-3 text-center text-[11px] ${mutedClass}`}>
+                {(conversationsQuery.data ?? []).length === 0 ? "No chats yet" : "No matching chats"}
+              </p>
+            ) : (
+              groupedChats.map((group) => (
+                <div key={group.label}>
+                  <div className="sticky top-0 z-[1] bg-white/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--muted)] dark:bg-slate-900/95">
+                    {group.label}
+                  </div>
+                  <div className="space-y-0.5">
+                    {group.items.map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => {
+                          setConversationId(c.id);
+                          setPendingUser(null);
+                        }}
+                        className={`block w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                          conversationId === c.id
+                            ? "bg-[color:var(--brand)]/14 font-semibold text-[color:var(--ink)] dark:text-white"
+                            : "text-[color:var(--muted)] hover:bg-black/[0.04] dark:hover:bg-white/5"
+                        }`}
+                        title={c.title}
+                      >
+                        {c.title}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))
             )}
+            {hasMoreChats ? (
+              <button
+                type="button"
+                className="w-full rounded-lg border border-[color:var(--line)] py-1.5 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:border-slate-700 dark:text-amber-300"
+                onClick={() => setChatVisibleCount((n) => n + CHAT_PAGE_SIZE)}
+              >
+                Load more ({filteredChats.length - chatVisibleCount} left)
+              </button>
+            ) : null}
           </div>
           {conversationId ? (
             <button
               type="button"
-              className={`mt-1 rounded-lg px-2 py-1.5 text-left text-[11px] ${mutedClass} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30`}
+              className={`mt-1 shrink-0 rounded-lg px-2 py-1.5 text-left text-[11px] ${mutedClass} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30`}
               onClick={() => void clearConversation()}
             >
               Delete this chat
