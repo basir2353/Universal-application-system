@@ -291,8 +291,8 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const empty = messages.length === 0 && !pendingUser;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 pb-3">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
@@ -340,8 +340,8 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         </div>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
-        <aside className="flex min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-[13.5rem_minmax(0,1fr)]">
+        <aside className="flex max-h-[40vh] min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 lg:max-h-none dark:border-slate-800 dark:bg-slate-900/50">
           <div className="mb-1.5 flex items-center justify-between px-1">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted)]">
               Chats
@@ -388,7 +388,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
           ) : null}
         </aside>
 
-        <section className="flex min-h-[28rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-[color:var(--line)] bg-gradient-to-b from-white to-[color:var(--surface-muted,#f8fafc)] shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[color:var(--line)] bg-gradient-to-b from-white to-[color:var(--surface-muted,#f8fafc)] shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
           <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
             {empty ? (
               <div className="mx-auto flex max-w-lg flex-col items-center px-2 py-8 text-center">
@@ -494,7 +494,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             </div>
           ) : null}
 
-          <div className="border-t border-[color:var(--line)] bg-white/80 p-2.5 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
+          <div className="shrink-0 border-t border-[color:var(--line)] bg-white/90 p-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom,0px))] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
             <div className="flex items-end gap-2 rounded-2xl border border-[color:var(--line)] bg-white p-1.5 shadow-sm focus-within:border-[color:var(--brand)] dark:border-slate-700 dark:bg-slate-950">
               <textarea
                 ref={composerRef}

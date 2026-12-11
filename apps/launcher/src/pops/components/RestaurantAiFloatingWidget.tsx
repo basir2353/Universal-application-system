@@ -64,7 +64,8 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
   const permissions = claims?.permissions ?? [];
 
   const allowed = canAccessNavPath("assistant", permissions);
-  const onAssistantPage = location.pathname.includes("/pops/assistant");
+  // Hide on full AI Assistant (any edition path ending in /assistant).
+  const onAssistantPage = /\/assistant\/?$/.test(location.pathname);
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<PanelTab>("ask");
@@ -201,7 +202,7 @@ export function RestaurantAiFloatingWidget(): JSX.Element | null {
   const busy = chatMutation.isPending;
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div className="pointer-events-none fixed bottom-[max(5.5rem,calc(env(safe-area-inset-bottom,0px)+4.5rem))] right-4 z-[60] flex flex-col items-end gap-3 sm:right-6">
       {open ? (
         <div
           className="pointer-events-auto flex w-[min(23rem,calc(100vw-1.25rem))] origin-bottom-right flex-col overflow-hidden rounded-[1.25rem] border border-[color:var(--line)] bg-white shadow-[0_18px_50px_-12px_rgba(0,0,0,0.28)] dark:border-slate-700 dark:bg-slate-900"
