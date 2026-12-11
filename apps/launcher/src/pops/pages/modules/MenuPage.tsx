@@ -21,6 +21,7 @@ import {
   updateMenuItem,
   uploadMenuImage,
 } from "../../api/menu";
+import { MenuScanWizard } from "../../components/MenuScanWizard";
 import { accentValueClass, amberPillActiveClass, linkActionClass, linkDangerClass, linkWarningClass, mutedClass, noticeSuccessClass, pillInactiveClass } from "../../lib/themeClasses";
 import { Badge } from "../../ui/Badge";
 import { MenuImagePicker, MenuImageThumb } from "../../ui/MenuImagePicker";
@@ -625,6 +626,7 @@ export function MenuPage(): JSX.Element {
   const [happyHourNotice, setHappyHourNotice] = useState<string | null>(null);
   const [menuTransferNotice, setMenuTransferNotice] = useState<string | null>(null);
   const [menuTransferBusy, setMenuTransferBusy] = useState(false);
+  const [scanWizardOpen, setScanWizardOpen] = useState(false);
   const importFileRef = useRef<HTMLInputElement>(null);
   const [printerSections, setPrinterSections] = useState<PrinterSection[]>(DEFAULT_PRINTER_SECTIONS);
   const [routingRevision, setRoutingRevision] = useState(0);
@@ -1103,6 +1105,15 @@ export function MenuPage(): JSX.Element {
             >
               {menuTransferBusy ? "Importing…" : "Import Excel"}
             </Button>
+            {canCreate ? (
+              <Button
+                className="text-xs"
+                disabled={menuTransferBusy || menuQuery.isLoading}
+                onClick={() => setScanWizardOpen(true)}
+              >
+                Scan menu photo
+              </Button>
+            ) : null}
             {!canEdit ? (
               <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-200">
                 Add only — import creates new items
@@ -1115,7 +1126,22 @@ export function MenuPage(): JSX.Element {
       <p className="rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-2 text-xs text-slate-400">
         Customer QR links (house + per-table, Active/Inactive) live under{" "}
         <span className="font-semibold text-slate-200">Customer menu</span> in the sidebar.
+        {" "}
+        Or use <span className="font-semibold text-slate-200">Scan menu photo</span> to capture a
+        paper menu, extract items, then add ingredients one dish at a time.
       </p>
+
+      {scanWizardOpen && branch ? (
+        <MenuScanWizard
+          branchCode={branch.code}
+          existingCategories={menuQuery.data?.categories ?? []}
+          onClose={() => setScanWizardOpen(false)}
+          onFinished={() => {
+            invalidate();
+            setMenuTransferNotice("Menu scan saved. Review items and finish any skipped recipes.");
+          }}
+        />
+      ) : null}
 
       {menuTransferNotice ? (
         <p className={noticeSuccessClass}>{menuTransferNotice}</p>

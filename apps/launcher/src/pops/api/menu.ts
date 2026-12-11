@@ -2,6 +2,8 @@ import {
   branchMenuSchema,
   menuCategorySchema,
   menuItemSchema,
+  menuScanIngredientsResultSchema,
+  menuScanResultSchema,
   customerMenuLinksSchema,
   publicRestaurantMenuSchema,
   restaurantMenuQrSchema,
@@ -11,6 +13,8 @@ import {
   type CustomerMenuLinks,
   type MenuCategory,
   type MenuItem,
+  type MenuScanIngredientsResult,
+  type MenuScanResult,
   type PublicRestaurantMenu,
   type RestaurantMenuQr,
   type UpdateMenuCategory,
@@ -295,6 +299,39 @@ export async function uploadMenuImage(file: File): Promise<string> {
   const json = (await res.json()) as { imageUrl?: string };
   if (!json.imageUrl) throw new Error("Upload failed: no image URL returned");
   return json.imageUrl;
+}
+
+/** Photograph a menu → extract dishes (LLM vision OCR). */
+export async function scanMenuImage(file: File): Promise<MenuScanResult> {
+  const form = new FormData();
+  form.append("image", file);
+  const res = await authFetch("/v1/menu/scan-image", {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as { message?: string | string[] } | null;
+    const msg = err?.message;
+    throw new Error(Array.isArray(msg) ? msg.join(", ") : msg ?? `Menu scan failed: ${res.status}`);
+  }
+  return menuScanResultSchema.parse(await res.json());
+}
+
+/** Suggest ingredient lines for one dish after scan. */
+export async function suggestScanIngredients(itemName: string): Promise<MenuScanIngredientsResult> {
+  const res = await authFetch("/v1/menu/scan-ingredients", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ itemName }),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null)) as { message?: string | string[] } | null;
+    const msg = err?.message;
+    throw new Error(
+      Array.isArray(msg) ? msg.join(", ") : msg ?? `Ingredient suggest failed: ${res.status}`,
+    );
+  }
+  return menuScanIngredientsResultSchema.parse(await res.json());
 }
 
 /** Staff: unique restaurant QR token (one per business, same for all tables). */
