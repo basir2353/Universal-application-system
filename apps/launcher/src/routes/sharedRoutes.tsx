@@ -1,4 +1,4 @@
-import { Route } from "react-router-dom";
+import { Navigate, Route } from "react-router-dom";
 import { lazy } from "react";
 
 // Shared ERP routes available in every edition (restaurant, pharmacy, store, suite).
@@ -16,9 +16,6 @@ const SettingsPage = lazy(() =>
   import("../pops/pages/modules/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
 const TaxPage = lazy(() => import("../pops/pages/modules/TaxPage").then((m) => ({ default: m.TaxPage })));
-const PrinterPage = lazy(() =>
-  import("../pops/pages/modules/PrinterPage").then((m) => ({ default: m.PrinterPage })),
-);
 const ClosingPage = lazy(() =>
   import("../pops/pages/modules/ClosingPage").then((m) => ({ default: m.ClosingPage })),
 );
@@ -120,7 +117,7 @@ export function sharedRoutes(): JSX.Element {
       <Route path="tax/pra-real" element={<TaxPage />} />
       <Route path="tax/pra-fake" element={<TaxPage />} />
       <Route path="tax/invoices" element={<TaxPage />} />
-      <Route path="printer" element={<PrinterPage />} />
+      <Route path="printer" element={<Navigate to="/pops/settings?tab=printer" replace />} />
       <Route path="closing" element={<ClosingPage />} />
       <Route path="sync" element={<SyncPage />} />
       <Route path="multi-branch" element={<MultiBranchDashboardPage />} />

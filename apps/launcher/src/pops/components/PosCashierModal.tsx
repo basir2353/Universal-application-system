@@ -12,6 +12,7 @@ import {
 import { buildSessionPaymentGroups } from "../lib/posCashierReconcile";
 import { useSessionStore } from "../../stores/sessionStore";
 import { usePopsStore } from "../../stores/popsStore";
+import { prettyNameFromEmail, resolveSessionPrintName } from "../lib/printTicket";
 
 export type PosCashierMode = "in" | "out";
 
@@ -75,6 +76,7 @@ export function PosCashierModal({ mode, orders, onClose, onSuccess }: Props): JS
   const branch = usePopsStore((s) => s.branch);
   const displayRole = usePopsStore((s) => s.displayRole);
   const claims = useSessionStore((s) => s.claims);
+  const sessionEmail = useSessionStore((s) => s.email);
   const queryClient = useQueryClient();
 
   const [now, setNow] = useState(() => new Date());
@@ -106,7 +108,11 @@ export function PosCashierModal({ mode, orders, onClose, onSuccess }: Props): JS
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const operatorName = claims?.sub?.split("@")[0] ?? displayRole;
+  const operatorName =
+    resolveSessionPrintName(claims?.sub) ||
+    (sessionEmail ? prettyNameFromEmail(sessionEmail) : "") ||
+    displayRole ||
+    "Staff";
   const cashTotal = useMemo(() => sumDenominationCash(qtyByValue), [qtyByValue]);
   const countedCash = manualCash.trim() !== "" ? Number(manualCash) || 0 : cashTotal;
 

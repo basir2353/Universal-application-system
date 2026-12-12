@@ -57,7 +57,7 @@ export function prefetchPopsPath(to: string): void {
     return;
   }
   if (path === "printer" || path.startsWith("printer/")) {
-    warm("printer", () => import("../pops/pages/modules/PrinterPage"));
+    warm("settings", () => import("../pops/pages/modules/SettingsPage"));
     return;
   }
   if (path === "auth" || path.startsWith("auth/")) {

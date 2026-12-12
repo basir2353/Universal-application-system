@@ -2819,8 +2819,8 @@ function lookupCachedPrintName(userId: string): string {
 }
 
 /**
- * Human name for receipts/KOTs — never print a raw user UUID.
- * Resolves JWT `sub` (user id) via org-user email cache, or email local-part.
+ * Human name for receipts/KOTs / UI — never show a raw user UUID.
+ * Resolves JWT `sub` (user id) via org-user email cache, session email, or email local-part.
  */
 export function resolveSessionPrintName(userIdOrEmail: string | undefined | null): string {
   const raw = (userIdOrEmail ?? "").trim();
@@ -2828,8 +2828,16 @@ export function resolveSessionPrintName(userIdOrEmail: string | undefined | null
   if (raw.includes("@")) return prettyNameFromEmail(raw);
   const cached = lookupCachedPrintName(raw);
   if (cached) return cached;
-  // UUID without a resolved name — do not print the id on the slip.
-  if (isUuidLike(raw)) return "";
+  // UUID without a resolved name — try current session email, never show the id.
+  if (isUuidLike(raw)) {
+    try {
+      const sessionEmail = useSessionStore.getState().email?.trim();
+      if (sessionEmail) return prettyNameFromEmail(sessionEmail);
+    } catch {
+      // ignore (non-browser)
+    }
+    return "";
+  }
   return raw;
 }
 

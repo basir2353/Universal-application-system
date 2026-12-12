@@ -251,9 +251,9 @@ function MenuItemFlagFields({
         </label>
       ) : null}
       <p className="text-[10px] text-slate-500">
-        Secondary name (Urdu) is used for kitchen printing and bills. Discountable / Non-Discountable
-        control bill discounts. Non-Taxable removes tax and hides bill Disc % / Disc Rs on POS. Ask for
-        Price/Qty prompts on add. Manual discount is per line.
+        Secondary name (English kitchen label) is used for kitchen printing and bills. Discountable /
+        Non-Discountable control bill discounts. Non-Taxable removes tax and hides bill Disc % / Disc Rs
+        on POS. Ask for Price/Qty prompts on add. Manual discount is per line.
       </p>
     </div>
   );
@@ -486,12 +486,10 @@ function MenuItemEditModal({
             />
           </label>
           <label className="block text-xs text-slate-400">
-            Item secondary name (Urdu)
+            Item secondary name (English)
             <input
-              dir="rtl"
-              lang="ur"
               className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-              placeholder="Urdu name"
+              placeholder="e.g. Chocolate Scoop"
               value={form.secondaryName}
               onChange={(e) => setForm((f) => ({ ...f, secondaryName: e.target.value }))}
             />
@@ -1527,12 +1525,10 @@ export function MenuPage(): JSX.Element {
                     />
                   </label>
                   <label className="block text-xs text-slate-400">
-                    Item secondary name (Urdu)
+                    Item secondary name (English)
                     <input
-                      dir="rtl"
-                      lang="ur"
                       className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
-                      placeholder="Urdu name"
+                      placeholder="e.g. Chocolate Scoop"
                       value={itemForm.secondaryName}
                       onChange={(e) => setItemForm((f) => ({ ...f, secondaryName: e.target.value }))}
                     />
@@ -1600,9 +1596,7 @@ export function MenuPage(): JSX.Element {
                                 <span>{r.name}</span>
                               </div>
                               {r.secondaryName ? (
-                                <div dir="rtl" lang="ur" className="mt-0.5 text-xs text-slate-500">
-                                  {r.secondaryName}
-                                </div>
+                                <div className="mt-0.5 text-xs text-slate-500">{r.secondaryName}</div>
                               ) : null}
                               {r.variants.length > 0 ? (
                                 <div className="mt-1 flex flex-wrap gap-1">

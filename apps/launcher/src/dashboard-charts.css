@@ -6,7 +6,7 @@
   border-radius: 0.75rem;
   border: 1px solid var(--line);
   background: linear-gradient(135deg, #ffffff 0%, var(--brand-cream) 70%, var(--brand-cream) 100%);
-  padding: 1rem;
+  padding: var(--erp-card-pad, 1rem);
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
 }
 
@@ -20,7 +20,7 @@ html[data-theme="dark"] [data-ui="dashboard-card"] {
   border-radius: 0.5rem;
   border: 1px solid #e2e8f0;
   background-color: #ffffff;
-  padding: 1rem;
+  padding: var(--erp-card-pad, 1rem);
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
 }
 
@@ -37,6 +37,7 @@ html[data-theme="dark"] [data-ui="dashboard-stat-card"] {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #475569;
+  margin-bottom: var(--erp-heading-gap, 0.75rem);
 }
 
 html[data-theme="dark"] .dashboard-card-title,
@@ -86,7 +87,7 @@ html[data-theme="dark"] .dashboard-stat-label {
 }
 
 .dashboard-stat-value {
-  margin-top: 0.5rem;
+  margin-top: var(--erp-stack-gap, 0.5rem);
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--ink);

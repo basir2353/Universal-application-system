@@ -29,6 +29,49 @@
     --success-fg: #ffffff;
     --danger: #dc2626;
     --warning: #fbbf24;
+
+    /* Layout spacing (restaurant family) — overridden by data-spacing */
+    --erp-page-gap: 1.5rem;
+    --erp-section-gap: 1.25rem;
+    --erp-card-pad: 1rem;
+    --erp-heading-gap: 0.75rem;
+    --erp-stack-gap: 0.75rem;
+    --erp-grid-gap: 0.75rem;
+    --erp-main-pad-x: 1.25rem;
+    --erp-main-pad-y: 1.25rem;
+  }
+
+  html[data-spacing="compact"] {
+    --erp-page-gap: 1rem;
+    --erp-section-gap: 0.75rem;
+    --erp-card-pad: 0.75rem;
+    --erp-heading-gap: 0.5rem;
+    --erp-stack-gap: 0.5rem;
+    --erp-grid-gap: 0.5rem;
+    --erp-main-pad-x: 0.75rem;
+    --erp-main-pad-y: 0.75rem;
+  }
+
+  html[data-spacing="comfortable"] {
+    --erp-page-gap: 1.5rem;
+    --erp-section-gap: 1.25rem;
+    --erp-card-pad: 1rem;
+    --erp-heading-gap: 0.75rem;
+    --erp-stack-gap: 0.75rem;
+    --erp-grid-gap: 0.75rem;
+    --erp-main-pad-x: 1.25rem;
+    --erp-main-pad-y: 1.25rem;
+  }
+
+  html[data-spacing="roomy"] {
+    --erp-page-gap: 2rem;
+    --erp-section-gap: 1.75rem;
+    --erp-card-pad: 1.25rem;
+    --erp-heading-gap: 1rem;
+    --erp-stack-gap: 1rem;
+    --erp-grid-gap: 1rem;
+    --erp-main-pad-x: 1.75rem;
+    --erp-main-pad-y: 1.75rem;
   }
 
   html[data-erp="ice-cream-bar"][data-scoop="mint"],
@@ -279,68 +322,129 @@
     display: none;
   }
 
-  /* Left sidebar module list — always-visible vertical scroll */
-  .pops-sidebar-scroll {
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--brand, #0b3d2e) 45%, transparent) transparent;
-  }
-
-  .pops-sidebar-scroll::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .pops-sidebar-scroll::-webkit-scrollbar-track {
-    background: transparent;
-    margin-block: 4px;
-  }
-
-  .pops-sidebar-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--brand, #0b3d2e) 40%, #94a3b8);
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
-  }
-
-  .pops-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--brand, #0b3d2e) 65%, #64748b);
-    border: 2px solid transparent;
-    background-clip: padding-box;
-  }
-
-  /* Main pane scrollbar on the LEFT (beside sidebar), content stays LTR */
+  /* Sidebar + main pane: scroll works, bars hidden */
+  .pops-sidebar-scroll,
   .pops-main-scroll {
-    direction: rtl;
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--brand, #0b3d2e) 40%, #94a3b8) transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .pops-sidebar-scroll::-webkit-scrollbar,
+  .pops-main-scroll::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+    display: none !important;
   }
 
   .pops-main-scroll-inner {
-    direction: ltr;
     min-height: min-content;
   }
 
-  .pops-main-scroll::-webkit-scrollbar {
-    width: 10px;
+  /* Consistent restaurant-family page / card / heading spacing */
+  .erp-page-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--erp-page-gap);
   }
 
-  .pops-main-scroll::-webkit-scrollbar-track {
-    background: color-mix(in srgb, var(--line, #e2e8f0) 70%, transparent);
-    border-radius: 999px;
+  .erp-section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--erp-section-gap);
   }
 
-  .pops-main-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--brand, #0b3d2e) 45%, #94a3b8);
-    border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+  .erp-card-pad {
+    padding: var(--erp-card-pad) !important;
   }
 
-  .pops-main-scroll::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--brand, #0b3d2e) 70%, #64748b);
-    border: 2px solid transparent;
-    background-clip: padding-box;
+  html[data-erp="restaurant"] .pops-erp-main:not(.pops-erp-main--fill),
+  html[data-erp="ice-cream-bar"] .pops-erp-main:not(.pops-erp-main--fill) {
+    padding-left: var(--erp-main-pad-x) !important;
+    padding-right: var(--erp-main-pad-x) !important;
+    padding-top: var(--erp-main-pad-y) !important;
+    padding-bottom: var(--erp-main-pad-y) !important;
+  }
+
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-3,
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-4,
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-5,
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-6,
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-8,
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-3,
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-4,
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-5,
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-6,
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-8 {
+    gap: var(--erp-page-gap);
+  }
+
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-3 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-5 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-6 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="restaurant"] .pops-main-scroll-inner > .space-y-8 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-3 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-4 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-5 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-6 > :not([hidden]) ~ :not([hidden]),
+  html[data-erp="ice-cream-bar"] .pops-main-scroll-inner > .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: var(--erp-page-gap) !important;
+  }
+
+  html[data-erp="restaurant"] .erp-page-header,
+  html[data-erp="ice-cream-bar"] .erp-page-header {
+    gap: var(--erp-heading-gap);
+    padding-bottom: var(--erp-heading-gap);
+    margin-bottom: var(--erp-section-gap);
+  }
+
+  html[data-erp="restaurant"] .dashboard-section-title,
+  html[data-erp="restaurant"] .dashboard-card-title,
+  html[data-erp="ice-cream-bar"] .dashboard-section-title,
+  html[data-erp="ice-cream-bar"] .dashboard-card-title {
+    margin-bottom: var(--erp-heading-gap);
+  }
+
+  html[data-erp="restaurant"] [data-ui="dashboard-stat-card"],
+  html[data-erp="restaurant"] [data-ui="dashboard-card"],
+  html[data-erp="ice-cream-bar"] [data-ui="dashboard-stat-card"],
+  html[data-erp="ice-cream-bar"] [data-ui="dashboard-card"] {
+    padding: var(--erp-card-pad) !important;
+  }
+
+  html[data-erp="restaurant"] .rounded-xl.border.p-4,
+  html[data-erp="restaurant"] .rounded-lg.border.p-4,
+  html[data-erp="restaurant"] .rounded-xl.border.p-3,
+  html[data-erp="restaurant"] .rounded-lg.border.p-3,
+  html[data-erp="restaurant"] .rounded-xl.border.p-5,
+  html[data-erp="restaurant"] .rounded-lg.border.p-5,
+  html[data-erp="ice-cream-bar"] .rounded-xl.border.p-4,
+  html[data-erp="ice-cream-bar"] .rounded-lg.border.p-4,
+  html[data-erp="ice-cream-bar"] .rounded-xl.border.p-3,
+  html[data-erp="ice-cream-bar"] .rounded-lg.border.p-3,
+  html[data-erp="ice-cream-bar"] .rounded-xl.border.p-5,
+  html[data-erp="ice-cream-bar"] .rounded-lg.border.p-5 {
+    padding: var(--erp-card-pad) !important;
+  }
+
+  html[data-erp="restaurant"] .grid.gap-2,
+  html[data-erp="restaurant"] .grid.gap-3,
+  html[data-erp="restaurant"] .grid.gap-4,
+  html[data-erp="restaurant"] .grid.gap-5,
+  html[data-erp="ice-cream-bar"] .grid.gap-2,
+  html[data-erp="ice-cream-bar"] .grid.gap-3,
+  html[data-erp="ice-cream-bar"] .grid.gap-4,
+  html[data-erp="ice-cream-bar"] .grid.gap-5 {
+    gap: var(--erp-grid-gap) !important;
+  }
+
+  html[data-erp="restaurant"] .flex.flex-col.gap-3,
+  html[data-erp="restaurant"] .flex.flex-col.gap-4,
+  html[data-erp="restaurant"] .flex.flex-col.gap-6,
+  html[data-erp="ice-cream-bar"] .flex.flex-col.gap-3,
+  html[data-erp="ice-cream-bar"] .flex.flex-col.gap-4,
+  html[data-erp="ice-cream-bar"] .flex.flex-col.gap-6 {
+    gap: var(--erp-section-gap) !important;
   }
 }
 

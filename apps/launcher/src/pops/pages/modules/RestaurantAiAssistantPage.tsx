@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type {
   RestaurantAiConversation,
   RestaurantAiLocale,
@@ -147,6 +148,7 @@ function TypingDots(): JSX.Element {
 
 export function RestaurantAiAssistantPage(): JSX.Element {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const claims = useSessionStore((s) => s.claims);
   const branch = usePopsStore((s) => s.branch);
   const locale = usePopsStore((s) => s.aiLocale);
@@ -154,6 +156,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const permissions = claims?.permissions;
   const localeRef = useRef(locale);
   localeRef.current = locale;
+  const consumedQueryAsk = useRef(false);
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -376,37 +379,58 @@ export function RestaurantAiAssistantPage(): JSX.Element {
   const busy = chatMutation.isPending;
   const empty = messages.length === 0 && !pendingUser;
 
+  // Dashboard AI Analytics quick-ask links: /pops/assistant?q=...
+  useEffect(() => {
+    if (consumedQueryAsk.current) return;
+    const q = searchParams.get("q")?.trim();
+    if (!q) return;
+    setDraft(q);
+    if (!branch?.code || statusQuery.isLoading || chatMutation.isPending) return;
+    consumedQueryAsk.current = true;
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("q");
+        return next;
+      },
+      { replace: true },
+    );
+    if (openaiConfigured === false) return;
+    ask(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- consume ?q= once when ready
+  }, [branch?.code, searchParams, statusQuery.isLoading, chatMutation.isPending, openaiConfigured]);
+
   return (
-    <div className="mx-auto flex h-[min(72vh,44rem)] w-full min-h-[28rem] max-w-6xl flex-col gap-3">
-      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col gap-2.5">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
-              <IconSparkles className="h-5 w-5" />
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
+              <IconSparkles className="h-4 w-4" />
             </span>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[color:var(--ink)] dark:text-white">
+              <h1 className="text-base font-semibold tracking-tight text-[color:var(--ink)] dark:text-white">
                 AI Assistant
               </h1>
-              <p className={`text-xs ${mutedClass}`}>
+              <p className={`text-[11px] leading-snug ${mutedClass}`}>
                 Live data · {branch?.name ?? "No branch"} ·{" "}
                 {statusQuery.data?.provider ? statusQuery.data.provider : "LLM"}
               </p>
             </div>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <span className={`text-[10px] font-medium uppercase tracking-wide ${mutedClass}`}>
             Language
           </span>
-          <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             {LOCALES.map((l) => (
               <button
                 key={l.id}
                 type="button"
                 title={`${l.label} — also updates automatically when you speak`}
                 onClick={() => setAiLocale(l.id)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-semibold tracking-wide transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold tracking-wide transition ${
                   locale === l.id
                     ? "bg-[color:var(--brand)] text-white"
                     : "bg-black/[0.04] text-[color:var(--muted)] hover:bg-black/[0.07] dark:bg-white/5 dark:hover:bg-white/10"
@@ -416,61 +440,60 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               </button>
             ))}
           </div>
-          <span className={`text-[10px] ${mutedClass}`}>Voice speech also updates this</span>
         </div>
       </header>
 
       {openaiConfigured === false ? (
-        <div className="rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+        <div className="shrink-0 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           LLM isn’t ready. Super Admin → Settings → LLM / Restaurant AI.
         </div>
       ) : null}
 
-      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="flex min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-2 dark:border-slate-800 dark:bg-slate-900/50">
-          <div className="mb-1.5 flex shrink-0 items-center justify-between px-1">
+      <div className="grid min-h-0 min-w-0 flex-1 gap-3 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <aside className="flex min-h-0 flex-col rounded-2xl border border-[color:var(--line)] bg-white/90 p-3 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="mb-2.5 flex shrink-0 items-center justify-between px-0.5">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-[color:var(--muted)]">
               Chats
             </span>
             <button
               type="button"
-              className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:text-amber-300"
+              className="rounded-md px-2 py-1 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:text-amber-300"
               onClick={() => void startNewConversation()}
             >
               + New
             </button>
           </div>
 
-          <div className="mb-2 shrink-0 space-y-1.5 px-0.5">
+          <div className="mb-3 shrink-0 space-y-2">
             <input
               type="search"
               value={chatSearch}
               onChange={(e) => setChatSearch(e.target.value)}
               placeholder="Search chats…"
-              className={`${fieldInputClass} w-full !px-2 !py-1.5 text-xs`}
+              className={`${fieldInputClass} w-full !px-2.5 !py-2 text-xs`}
             />
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <input
                 type="date"
                 value={chatDayFilter}
                 onChange={(e) => setChatDayFilter(e.target.value)}
-                className={`${fieldInputClass} min-w-0 flex-1 !px-2 !py-1.5 text-xs`}
+                className={`${fieldInputClass} min-w-0 flex-1 !px-2.5 !py-2 text-xs`}
                 title="Filter by day"
               />
               {chatDayFilter ? (
                 <button
                   type="button"
-                  className={`shrink-0 rounded-md px-1.5 py-1 text-[10px] ${mutedClass} hover:bg-black/[0.04]`}
+                  className={`shrink-0 rounded-md px-2 py-1.5 text-[10px] ${mutedClass} hover:bg-black/[0.04]`}
                   onClick={() => setChatDayFilter("")}
                 >
                   Clear
                 </button>
               ) : null}
             </div>
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
-                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${
                   !chatDayFilter
                     ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
                     : mutedClass
@@ -481,7 +504,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               </button>
               <button
                 type="button"
-                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${
                   chatDayFilter === todayKey
                     ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
                     : mutedClass
@@ -492,7 +515,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               </button>
               <button
                 type="button"
-                className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
+                className={`rounded-md px-2.5 py-1 text-[10px] font-semibold ${
                   chatDayFilter === yesterdayKey
                     ? "bg-[color:var(--brand)]/15 text-[color:var(--brand-dark)]"
                     : mutedClass
@@ -504,18 +527,18 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
             {filteredChats.length === 0 ? (
-              <p className={`px-2 py-3 text-center text-[11px] ${mutedClass}`}>
+              <p className={`px-2 py-4 text-center text-[11px] ${mutedClass}`}>
                 {(conversationsQuery.data ?? []).length === 0 ? "No chats yet" : "No matching chats"}
               </p>
             ) : (
               groupedChats.map((group) => (
-                <div key={group.label}>
-                  <div className="sticky top-0 z-[1] bg-white/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--muted)] dark:bg-slate-900/95">
+                <div key={group.label} className="space-y-1">
+                  <div className="sticky top-0 z-[1] bg-white/95 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[color:var(--muted)] dark:bg-slate-900/95">
                     {group.label}
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {group.items.map((c) => (
                       <button
                         key={c.id}
@@ -524,7 +547,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                           setConversationId(c.id);
                           setPendingUser(null);
                         }}
-                        className={`block w-full truncate rounded-lg px-2.5 py-2 text-left text-xs transition ${
+                        className={`block w-full truncate rounded-xl px-3 py-2.5 text-left text-xs leading-snug transition ${
                           conversationId === c.id
                             ? "bg-[color:var(--brand)]/14 font-semibold text-[color:var(--ink)] dark:text-white"
                             : "text-[color:var(--muted)] hover:bg-black/[0.04] dark:hover:bg-white/5"
@@ -541,7 +564,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             {hasMoreChats ? (
               <button
                 type="button"
-                className="w-full rounded-lg border border-[color:var(--line)] py-1.5 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:border-slate-700 dark:text-amber-300"
+                className="w-full rounded-xl border border-[color:var(--line)] py-2 text-[11px] font-semibold text-[color:var(--brand-dark)] hover:bg-[color:var(--brand)]/10 dark:border-slate-700 dark:text-amber-300"
                 onClick={() => setChatVisibleCount((n) => n + CHAT_PAGE_SIZE)}
               >
                 Load more ({filteredChats.length - chatVisibleCount} left)
@@ -551,7 +574,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
           {conversationId ? (
             <button
               type="button"
-              className={`mt-1 shrink-0 rounded-lg px-2 py-1.5 text-left text-[11px] ${mutedClass} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30`}
+              className={`mt-2 shrink-0 rounded-xl px-2.5 py-2 text-left text-[11px] ${mutedClass} hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30`}
               onClick={() => void clearConversation()}
             >
               Delete this chat
@@ -560,26 +583,26 @@ export function RestaurantAiAssistantPage(): JSX.Element {
         </aside>
 
         <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[color:var(--line)] bg-gradient-to-b from-white to-[color:var(--surface-muted,#f8fafc)] shadow-sm dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
-          <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
+          <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
             {empty ? (
-              <div className="mx-auto flex max-w-lg flex-col items-center px-2 py-8 text-center">
-                <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
-                  <IconSparkles className="h-6 w-6" />
+              <div className="mx-auto flex h-full min-h-[12rem] max-w-2xl flex-col items-center justify-center px-2 text-center">
+                <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--brand)]/12 text-[color:var(--brand)]">
+                  <IconSparkles className="h-7 w-7" />
                 </div>
-                <p className="text-sm font-semibold text-[color:var(--ink)] dark:text-white">
+                <p className="text-base font-semibold text-[color:var(--ink)] dark:text-white">
                   Ask anything about this branch
                 </p>
-                <p className={`mt-1 text-xs ${mutedClass}`}>
+                <p className={`mt-1.5 max-w-md text-sm ${mutedClass}`}>
                   Sales, stock, kitchen pace, profit — grounded in live POS data.
                 </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   {suggestions.map((s) => (
                     <button
                       key={s.label}
                       type="button"
                       disabled={busy || openaiConfigured === false || !branch?.code}
                       onClick={() => ask(s.question)}
-                      className="rounded-full border border-[color:var(--line)] bg-white px-3 py-1.5 text-xs font-medium text-[color:var(--ink)] shadow-sm transition hover:border-[color:var(--brand)] hover:text-[color:var(--brand-dark)] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="rounded-full border border-[color:var(--line)] bg-white px-3.5 py-2 text-xs font-medium text-[color:var(--ink)] shadow-sm transition hover:border-[color:var(--brand)] hover:text-[color:var(--brand-dark)] disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     >
                       {s.label}
                     </button>
@@ -591,12 +614,12 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                 {messages.map((m) => (
                   <div
                     key={m.id}
-                    className={`flex max-w-[min(92%,40rem)] flex-col ${
+                    className={`flex max-w-[min(92%,48rem)] flex-col ${
                       m.role === "user" ? "ml-auto items-end" : "mr-auto items-start"
                     }`}
                   >
                     <div
-                      className={`rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                      className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                         m.role === "user"
                           ? "rounded-br-md bg-[color:var(--brand)] text-white"
                           : "rounded-bl-md border border-[color:var(--line)] bg-white text-[color:var(--ink)] shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -611,7 +634,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                     {m.role === "assistant" && canSpeak ? (
                       <button
                         type="button"
-                        className={`mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] transition ${
+                        className={`mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] transition ${
                           speakingId === m.id
                             ? "bg-[color:var(--brand)]/12 font-medium text-[color:var(--brand-dark)] dark:text-amber-300"
                             : `${mutedClass} hover:bg-black/[0.04] dark:hover:bg-white/5`
@@ -629,14 +652,14 @@ export function RestaurantAiAssistantPage(): JSX.Element {
                   </div>
                 ))}
                 {pendingUser ? (
-                  <div className="ml-auto flex max-w-[min(92%,40rem)] flex-col items-end">
-                    <div className="rounded-2xl rounded-br-md bg-[color:var(--brand)] px-3.5 py-2.5 text-sm text-white opacity-90">
+                  <div className="ml-auto flex max-w-[min(92%,48rem)] flex-col items-end">
+                    <div className="rounded-2xl rounded-br-md bg-[color:var(--brand)] px-4 py-3 text-sm text-white opacity-90">
                       {pendingUser}
                     </div>
                   </div>
                 ) : null}
                 {busy ? (
-                  <div className="mr-auto rounded-2xl rounded-bl-md border border-[color:var(--line)] bg-white px-3.5 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                  <div className="mr-auto rounded-2xl rounded-bl-md border border-[color:var(--line)] bg-white px-4 py-3.5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                     <TypingDots />
                   </div>
                 ) : null}
@@ -650,14 +673,14 @@ export function RestaurantAiAssistantPage(): JSX.Element {
           </div>
 
           {!empty ? (
-            <div className="flex gap-1.5 overflow-x-auto border-t border-[color:var(--line)] px-3 py-2 dark:border-slate-800">
+            <div className="flex gap-2 overflow-x-auto border-t border-[color:var(--line)] px-4 py-2.5 dark:border-slate-800">
               {suggestions.slice(0, 5).map((s) => (
                 <button
                   key={s.label}
                   type="button"
                   disabled={busy || openaiConfigured === false || !branch?.code}
                   onClick={() => ask(s.question)}
-                  className="shrink-0 rounded-full bg-black/[0.04] px-2.5 py-1 text-[11px] font-medium text-[color:var(--ink)] hover:bg-[color:var(--brand)]/12 disabled:opacity-40 dark:bg-white/5 dark:text-slate-200"
+                  className="shrink-0 rounded-full bg-black/[0.04] px-3 py-1.5 text-[11px] font-medium text-[color:var(--ink)] hover:bg-[color:var(--brand)]/12 disabled:opacity-40 dark:bg-white/5 dark:text-slate-200"
                 >
                   {s.label}
                 </button>
@@ -665,11 +688,11 @@ export function RestaurantAiAssistantPage(): JSX.Element {
             </div>
           ) : null}
 
-          <div className="shrink-0 border-t border-[color:var(--line)] bg-white/90 p-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom,0px))] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
-            <div className="flex items-end gap-2 rounded-2xl border border-[color:var(--line)] bg-white p-1.5 shadow-sm focus-within:border-[color:var(--brand)] dark:border-slate-700 dark:bg-slate-950">
+          <div className="shrink-0 border-t border-[color:var(--line)] bg-white/90 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="flex items-end gap-2 rounded-2xl border border-[color:var(--line)] bg-white p-2 shadow-sm focus-within:border-[color:var(--brand)] dark:border-slate-700 dark:bg-slate-950">
               <textarea
                 ref={composerRef}
-                className="max-h-28 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-[color:var(--muted)]"
+                className="max-h-28 min-h-[2.75rem] flex-1 resize-none bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-[color:var(--muted)]"
                 rows={1}
                 value={draft}
                 placeholder={listening ? "Listening…" : "Ask about sales, stock, kitchen…"}
@@ -683,7 +706,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               />
               <button
                 type="button"
-                className={`mb-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
+                className={`mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
                   listening
                     ? "bg-red-500 text-white"
                     : "text-[color:var(--muted)] hover:bg-black/[0.05] dark:hover:bg-white/10"
@@ -695,7 +718,7 @@ export function RestaurantAiAssistantPage(): JSX.Element {
               </button>
               <button
                 type="button"
-                className="mb-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color:var(--brand)] text-white transition hover:opacity-95 disabled:opacity-40"
+                className="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--brand)] text-white transition hover:opacity-95 disabled:opacity-40"
                 disabled={!draft.trim() || busy || openaiConfigured === false || !branch?.code}
                 onClick={() => ask(draft)}
                 title="Send"

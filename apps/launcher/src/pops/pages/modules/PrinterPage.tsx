@@ -3395,7 +3395,8 @@ function PrinterManagement({ branchCode }: { branchCode: string }): JSX.Element 
   );
 }
 
-export function PrinterPage(): JSX.Element {
+export function PrinterPage(props: { embedded?: boolean } = {}): JSX.Element {
+  const embedded = Boolean(props.embedded);
   const branch = usePopsStore((s) => s.branch);
   const systemId = useActiveSystemId();
   const isRestaurantFamily = systemId === "restaurant" || systemId === "ice-cream-bar";
@@ -3405,7 +3406,7 @@ export function PrinterPage(): JSX.Element {
   if (!branch?.code) {
     return (
       <PageHeader
-        title="Printer"
+        title="Printer settings"
         subtitle="Select a branch to configure printers and receipt templates for this system."
       />
     );
@@ -3413,14 +3414,25 @@ export function PrinterPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Printer"
-        subtitle={
-          isRestaurantFamily
-            ? `${branch.name} (${branch.code}) — printers, routing, and ${systemId === "ice-cream-bar" ? "station" : "kitchen"} templates in Customize.`
-            : `${branch.name} (${branch.code}) — ${systemId} printers and receipt templates (Customize tab). Separate from restaurant.`
-        }
-      />
+      {embedded ? (
+        <div>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Printer settings</h3>
+          <p className="mt-1 text-xs text-slate-500">
+            {isRestaurantFamily
+              ? `${branch.name} (${branch.code}) — printers, routing, and ${systemId === "ice-cream-bar" ? "station" : "kitchen"} templates.`
+              : `${branch.name} (${branch.code}) — printers and receipt templates for this system.`}
+          </p>
+        </div>
+      ) : (
+        <PageHeader
+          title="Printer settings"
+          subtitle={
+            isRestaurantFamily
+              ? `${branch.name} (${branch.code}) — printers, routing, and ${systemId === "ice-cream-bar" ? "station" : "kitchen"} templates in Customize.`
+              : `${branch.name} (${branch.code}) — ${systemId} printers and receipt templates (Customize tab). Separate from restaurant.`
+          }
+        />
+      )}
 
       <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 dark:border-amber-500/20">
         <div className="flex flex-wrap items-start justify-between gap-3">

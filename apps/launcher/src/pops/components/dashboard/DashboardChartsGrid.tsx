@@ -59,7 +59,7 @@ export function DashboardChartsGrid({
 
   return (
     <section className="space-y-4">
-      <h2 className="dashboard-section-title">Insights</h2>
+      <h2 className="dashboard-section-title">Sales & ops charts</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <SalesTrendChart orders={completedOrders} businessDay={businessDay} />
 

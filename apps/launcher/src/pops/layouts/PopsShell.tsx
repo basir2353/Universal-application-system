@@ -126,6 +126,9 @@ export function PopsShell(): JSX.Element {
   const [uiZoomIndex, setUiZoomIndexState] = useState(loadUiZoomIndex);
   const isPhone = useIsNarrow(639);
   const isPosRoute = /\/pos(?:\/|$)/.test(location.pathname);
+  const isAssistantRoute = /\/assistant(?:\/|$)/.test(location.pathname);
+  /** POS + AI Assistant fill the main pane (less outer chrome padding). */
+  const isFillMainRoute = isPosRoute || isAssistantRoute;
   const showHeader = !isPosRoute || posHeaderVisible;
   const effectiveZoomIndex = isPhone ? Math.min(uiZoomIndex, UI_ZOOM_DEFAULT_INDEX) : uiZoomIndex;
   const uiZoom = uiZoomScale(effectiveZoomIndex);
@@ -548,14 +551,16 @@ export function PopsShell(): JSX.Element {
         <main
           className={
             isPosRoute
-              ? "flex min-h-0 flex-1 flex-col overflow-hidden px-0 py-0 md:px-0 md:py-0"
-              : "flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-5"
+              ? "pops-erp-main pops-erp-main--fill flex min-h-0 flex-1 flex-col overflow-hidden px-0 py-0 md:px-0 md:py-0"
+              : isAssistantRoute
+                ? "pops-erp-main pops-erp-main--fill flex min-h-0 flex-1 flex-col overflow-hidden px-2 py-2 sm:px-3 sm:py-2.5"
+                : "pops-erp-main flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-5"
           }
         >
           <div className="pops-main-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
             <div
               className={
-                isPosRoute
+                isFillMainRoute
                   ? "pops-main-scroll-inner flex min-h-0 min-w-0 flex-1 flex-col"
                   : "pops-main-scroll-inner flex min-h-0 min-w-0 flex-1 flex-col pb-[max(5.5rem,calc(env(safe-area-inset-bottom,0px)+4.75rem))]"
               }

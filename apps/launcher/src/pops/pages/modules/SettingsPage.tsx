@@ -1,7 +1,8 @@
 import { Button } from "@platform/ui";
 import type { DataResetScope } from "@platform/contracts";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { usePopsStore } from "../../../stores/popsStore";
 import { useSessionStore } from "../../../stores/sessionStore";
 import {
@@ -67,10 +68,93 @@ import {
 import { ThemeToggle } from "../../../components/ThemeToggle";
 import { useThemeStore } from "../../../stores/themeStore";
 import {
+  loadUiSpacing,
+  setUiSpacing,
+  UI_SPACING_CHANGED_EVENT,
+  UI_SPACING_OPTIONS,
+  type UiSpacingDensity,
+} from "../../../lib/uiSpacing";
+import {
   loadDistSaleWindowSettings,
   saveDistSaleWindowSettings,
   type DistSaleWindowSettings,
 } from "../../../distribution/lib/distSaleWindowSettings";
+import {
+  DeliveryChargesSettingsPanel,
+  HappyHourSettingsPanel,
+  StockAlertsSettingsPanel,
+} from "../../components/SettingsExtraPanels";
+import { hasAnyPermission, sessionCanManageUsers } from "../../lib/roleAccess";
+import { PageHeader } from "../../ui/PageHeader";
+import { fieldInputClass } from "../../lib/themeClasses";
+
+const PrinterPageLazy = lazy(() =>
+  import("./PrinterPage").then((m) => ({ default: m.PrinterPage })),
+);
+const SecurityPageLazy = lazy(() =>
+  import("./SecurityPage").then((m) => ({ default: m.SecurityPage })),
+);
+
+type SettingsTabId =
+  | "branch"
+  | "appearance"
+  | "pos"
+  | "orders"
+  | "business-day"
+  | "terminals"
+  | "tax-authority"
+  | "ai-camera"
+  | "delivery"
+  | "stock-alerts"
+  | "happy-hour"
+  | "printer"
+  | "security"
+  | "data-reset";
+
+const SETTINGS_TABS: { id: SettingsTabId; label: string; restaurantOnly?: boolean }[] = [
+  { id: "branch", label: "Branch" },
+  { id: "appearance", label: "Appearance" },
+  { id: "pos", label: "POS & tax" },
+  { id: "orders", label: "Order numbers" },
+  { id: "business-day", label: "Business day" },
+  { id: "terminals", label: "Terminals" },
+  { id: "tax-authority", label: "FBR / PRA" },
+  { id: "ai-camera", label: "AI Camera", restaurantOnly: true },
+  { id: "delivery", label: "Delivery", restaurantOnly: true },
+  { id: "stock-alerts", label: "Stock alerts" },
+  { id: "happy-hour", label: "Happy hour", restaurantOnly: true },
+  { id: "printer", label: "Printer settings" },
+  { id: "security", label: "Security" },
+  { id: "data-reset", label: "Data reset" },
+];
+
+function SettingsTabBar(props: {
+  tabs: { id: SettingsTabId; label: string }[];
+  active: SettingsTabId;
+  onChange: (id: SettingsTabId) => void;
+}): JSX.Element {
+  return (
+    <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-800 dark:bg-slate-900/40">
+      {props.tabs.map((tab) => {
+        const on = props.active === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => props.onChange(tab.id)}
+            className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+              on
+                ? "bg-[color:var(--brand)] text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            }`}
+          >
+            {tab.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 type OrderTypeChargeKey = {
   service: keyof PosSettings;
@@ -85,9 +169,6 @@ const ORDER_TYPE_CHARGE_KEYS: Record<PosOrderMode, OrderTypeChargeKey> = {
   foodpanda: { service: "serviceOnFoodpanda", tax: "taxOnFoodpanda" },
   "staff-food": { service: "serviceOnStaffFood", tax: "taxOnStaffFood" },
 };
-import { hasAnyPermission, sessionCanManageUsers } from "../../lib/roleAccess";
-import { PageHeader } from "../../ui/PageHeader";
-import { fieldInputClass } from "../../lib/themeClasses";
 
 const DATA_RESET_OPTIONS: {
   scope: DataResetScope;
@@ -234,6 +315,7 @@ function DataResetPanel(props: {
 }
 
 export function SettingsPage(): JSX.Element {
+  const [searchParams, setSearchParams] = useSearchParams();
   const branch = usePopsStore((s) => s.branch);
   const setBranch = usePopsStore((s) => s.setBranch);
   const claims = useSessionStore((s) => s.claims);
@@ -241,6 +323,25 @@ export function SettingsPage(): JSX.Element {
   const systemId = useActiveSystemId();
   const restaurantUi = isRestaurantFamilySystem(systemId);
   const systemName = getBusinessSystem(systemId).shortName;
+  const visibleTabs = useMemo(
+    () => SETTINGS_TABS.filter((t) => !t.restaurantOnly || restaurantUi),
+    [restaurantUi],
+  );
+  const tabFromUrl = searchParams.get("tab") as SettingsTabId | null;
+  const activeTab: SettingsTabId = visibleTabs.some((t) => t.id === tabFromUrl)
+    ? (tabFromUrl as SettingsTabId)
+    : "branch";
+
+  function setActiveTab(id: SettingsTabId): void {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", id);
+        return next;
+      },
+      { replace: true },
+    );
+  }
   const [saved, setSaved] = useState<PosSettings>(DEFAULT_POS_SETTINGS);
   const [draft, setDraft] = useState<PosSettings>(DEFAULT_POS_SETTINGS);
   const [modeVisibilityDraft, setModeVisibilityDraft] = useState<PosOrderModeVisibility>(
@@ -255,7 +356,17 @@ export function SettingsPage(): JSX.Element {
   const [notice, setNotice] = useState<string | null>(null);
   const [taxError, setTaxError] = useState<string | null>(null);
   const [branchDraft, setBranchDraft] = useState({ name: "", city: "", code: "" });
+  const [uiSpacing, setUiSpacingState] = useState<UiSpacingDensity>(() => loadUiSpacing());
   const terminalId = getOrCreateTerminalId();
+
+  useEffect(() => {
+    function onSpacingChanged(event: Event): void {
+      const detail = (event as CustomEvent<{ density?: UiSpacingDensity }>).detail;
+      setUiSpacingState(detail?.density ? detail.density : loadUiSpacing());
+    }
+    window.addEventListener(UI_SPACING_CHANGED_EVENT, onSpacingChanged);
+    return () => window.removeEventListener(UI_SPACING_CHANGED_EVENT, onSpacingChanged);
+  }, []);
   const taxFeatures = useTaxAuthorityFeatures();
   const taxUnlockedBySuperAdmin = isTaxAuthorityEnabled(taxFeatures.data);
   const aiCameraFeatures = useAiCameraFeatures();
@@ -497,8 +608,10 @@ export function SettingsPage(): JSX.Element {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        subtitle={`Branch configuration for ${branch.name} (${branch.code}) — POS, tax, FBR/PRA, and terminals.`}
+        subtitle={`All ${systemName} settings for ${branch.name} (${branch.code}) — pick a tab below.`}
       />
+
+      <SettingsTabBar tabs={visibleTabs} active={activeTab} onChange={setActiveTab} />
 
       {notice ? (
         <p className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
@@ -511,7 +624,7 @@ export function SettingsPage(): JSX.Element {
         </p>
       ) : null}
 
-      {canEditBranch ? (
+      {activeTab === "branch" && canEditBranch ? (
         <section className="max-w-xl space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Branch details</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -557,55 +670,100 @@ export function SettingsPage(): JSX.Element {
           </Button>
         </section>
       ) : null}
-
-      {showTaxFeatureToggles ? (
-        <TaxAuthoritySettingsPanel
-          onNotice={(m) => {
-            setTaxError(null);
-            setNotice(m);
-          }}
-          onError={(m) => {
-            setNotice(null);
-            setTaxError(m);
-          }}
-        />
-      ) : canManageTaxFeatures ? (
-        <p className="max-w-xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
-          FBR / PRA Settings appear here only after the platform Super Admin enables FBR, FPRA,
-          or Real PRA for this business.
-        </p>
+      {activeTab === "branch" && !canEditBranch ? (
+        <p className="text-sm text-slate-500">You need branch-manage permission to edit branch details.</p>
       ) : null}
 
-      {restaurantUi && showAiCameraToggles ? (
-        <AiCameraMonitoringSettingsPanel
-          onNotice={(m) => {
-            setTaxError(null);
-            setNotice(m);
-          }}
-          onError={(m) => {
-            setNotice(null);
-            setTaxError(m);
-          }}
-        />
-      ) : restaurantUi && canManageAiCamera ? (
-        <p className="max-w-xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
-          AI Camera Monitoring appears here only after the platform Super Admin unlocks it for
-          this business.
-        </p>
+      {activeTab === "tax-authority" ? (
+        showTaxFeatureToggles ? (
+          <TaxAuthoritySettingsPanel
+            onNotice={(m) => {
+              setTaxError(null);
+              setNotice(m);
+            }}
+            onError={(m) => {
+              setNotice(null);
+              setTaxError(m);
+            }}
+          />
+        ) : canManageTaxFeatures ? (
+          <p className="max-w-xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+            FBR / PRA Settings appear here only after the platform Super Admin enables FBR, FPRA,
+            or Real PRA for this business.
+          </p>
+        ) : (
+          <p className="text-sm text-slate-500">Ask an Admin to manage FBR / PRA after Super Admin unlocks tax.</p>
+        )
       ) : null}
 
-      <div className="max-w-xl rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
-        <div className="text-sm font-semibold text-slate-900 dark:text-white">Appearance</div>
-        <p className="mt-1 text-xs text-slate-500">
-          {systemId === "ice-cream-bar"
-            ? `Choose light or dark, plus Yellow Black, Blue Black Sky, or Mint. Current: ${themeMode}.`
-            : `Choose light or dark mode for the ${systemName} ERP interface. Current: ${themeMode}.`}
-        </p>
-        <div className="mt-3">
-          <ThemeToggle />
+      {activeTab === "ai-camera" ? (
+        restaurantUi && showAiCameraToggles ? (
+          <AiCameraMonitoringSettingsPanel
+            onNotice={(m) => {
+              setTaxError(null);
+              setNotice(m);
+            }}
+            onError={(m) => {
+              setNotice(null);
+              setTaxError(m);
+            }}
+          />
+        ) : restaurantUi && canManageAiCamera ? (
+          <p className="max-w-xl rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100">
+            AI Camera Monitoring appears here only after the platform Super Admin unlocks it for
+            this business.
+          </p>
+        ) : (
+          <p className="text-sm text-slate-500">AI Camera is available for restaurant-family systems.</p>
+        )
+      ) : null}
+
+      {activeTab === "appearance" ? (
+      <div className="erp-section-stack max-w-xl">
+        <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
+          <div className="text-sm font-semibold text-slate-900 dark:text-white">Appearance</div>
+          <p className="mt-1 text-xs text-slate-500">
+            {systemId === "ice-cream-bar"
+              ? `Choose light or dark, plus Yellow Black, Blue Black Sky, or Mint. Current: ${themeMode}.`
+              : `Choose light or dark mode for the ${systemName} ERP interface. Current: ${themeMode}.`}
+          </p>
+          <div className="mt-3">
+            <ThemeToggle />
+          </div>
         </div>
-      </div>
 
+        {restaurantUi ? (
+          <div className="rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
+            <div className="text-sm font-semibold text-slate-900 dark:text-white">Layout spacing</div>
+            <p className="mt-1 text-xs text-slate-500">
+              Consistent gaps between page headings, section stacks, and boxes across the restaurant UI.
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {UI_SPACING_OPTIONS.map((opt) => {
+                const active = uiSpacing === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setUiSpacingState(setUiSpacing(opt.id))}
+                    className={
+                      active
+                        ? "rounded-lg border border-[color:var(--brand)] bg-[color:var(--brand)]/10 px-3 py-2.5 text-left shadow-sm"
+                        : "rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-left hover:border-slate-300 dark:border-slate-700 dark:bg-slate-950/40 dark:hover:border-slate-600"
+                    }
+                  >
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white">{opt.label}</div>
+                    <div className="mt-0.5 text-[10px] leading-snug text-slate-500">{opt.hint}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </div>
+      ) : null}
+
+      {activeTab === "pos" ? (
       <div className="max-w-xl rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="text-sm font-semibold text-slate-900 dark:text-white">POS charges & tax</div>
         <p className="mt-1 text-xs text-slate-500">
@@ -1000,7 +1158,9 @@ export function SettingsPage(): JSX.Element {
           </Button>
         </div>
       </div>
+      ) : null}
 
+      {activeTab === "orders" ? (
       <div className="max-w-xl rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="text-sm font-semibold text-slate-900 dark:text-white">Order numbering</div>
         <p className="mt-1 text-xs text-slate-500">
@@ -1199,7 +1359,9 @@ export function SettingsPage(): JSX.Element {
           </Button>
         </div>
       </div>
+      ) : null}
 
+      {activeTab === "terminals" ? (
       <div className="max-w-xl rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900/40">
         <div className="text-sm font-semibold text-slate-900 dark:text-white">Authorized terminals</div>
         <p className="mt-1 text-xs text-slate-500">
@@ -1239,22 +1401,70 @@ export function SettingsPage(): JSX.Element {
           <p className="mt-2 text-xs text-slate-500">No restrictions — all terminals allowed.</p>
         )}
       </div>
+      ) : null}
 
-      <div className="max-w-xl">
-        <DashboardBusinessDaySettings branchCode={branch.code} />
-      </div>
+      {activeTab === "business-day" ? (
+        <div className="max-w-xl">
+          <DashboardBusinessDaySettings branchCode={branch.code} />
+        </div>
+      ) : null}
 
-      {canResetData ? (
-        <DataResetPanel
+      {activeTab === "delivery" ? (
+        <DeliveryChargesSettingsPanel
           onNotice={(m) => {
             setTaxError(null);
             setNotice(m);
           }}
-          onError={(m) => {
-            setNotice(null);
-            setTaxError(m);
+        />
+      ) : null}
+
+      {activeTab === "stock-alerts" ? (
+        <StockAlertsSettingsPanel
+          onNotice={(m) => {
+            setTaxError(null);
+            setNotice(m);
           }}
         />
+      ) : null}
+
+      {activeTab === "happy-hour" ? (
+        <HappyHourSettingsPanel
+          onNotice={(m) => {
+            setTaxError(null);
+            setNotice(m);
+          }}
+        />
+      ) : null}
+
+      {activeTab === "printer" ? (
+        <Suspense
+          fallback={<p className="text-sm text-slate-500">Loading printer settings…</p>}
+        >
+          <PrinterPageLazy embedded />
+        </Suspense>
+      ) : null}
+
+      {activeTab === "security" ? (
+        <Suspense fallback={<p className="text-sm text-slate-500">Loading security…</p>}>
+          <SecurityPageLazy />
+        </Suspense>
+      ) : null}
+
+      {activeTab === "data-reset" ? (
+        canResetData ? (
+          <DataResetPanel
+            onNotice={(m) => {
+              setTaxError(null);
+              setNotice(m);
+            }}
+            onError={(m) => {
+              setNotice(null);
+              setTaxError(m);
+            }}
+          />
+        ) : (
+          <p className="text-sm text-slate-500">Only admins can run data reset.</p>
+        )
       ) : null}
     </div>
   );

@@ -7,7 +7,7 @@ export type MenuItemOptions = {
   askForPrice: boolean;
   askForQty: boolean;
   allowManualDiscount: boolean;
-  /** Urdu / secondary name for kitchen tickets and bills. */
+  /** English secondary / kitchen name for tickets and bills. */
   secondaryName: string;
   /** Default % when Item Manual Discount is enabled. */
   defaultDiscountPct: number;

@@ -28,6 +28,7 @@ import {
 import { PageHeader } from "../ui/PageHeader";
 import { erpEntryPathForRole, sessionCanManageUsers } from "../lib/roleAccess";
 import { format12Hour, TimeAmPmInput } from "../components/TimeAmPmInput";
+import { prettyNameFromEmail, resolveSessionPrintName } from "../lib/printTicket";
 
 function formatPkr(amount: number): string {
   return `Rs ${amount.toLocaleString("en-PK")}`;
@@ -59,9 +60,15 @@ const ZOOM_LEVELS = [0.6, 0.75, 0.85, 1, 1.15, 1.3, 1.5] as const;
 export function PopsDashboardPage(): JSX.Element {
   const navigate = useNavigate();
   const claims = useSessionStore((s) => s.claims);
+  const sessionEmail = useSessionStore((s) => s.email);
   const accessToken = useSessionStore((s) => s.accessToken);
   const branch = usePopsStore((s) => s.branch);
   const displayRole = usePopsStore((s) => s.displayRole);
+  const signedInAs =
+    resolveSessionPrintName(claims?.sub) ||
+    (sessionEmail ? prettyNameFromEmail(sessionEmail) : "") ||
+    sessionEmail?.trim() ||
+    "User";
   const canViewDashboard = sessionCanManageUsers(claims);
   const ordersPollMs = useAdaptiveRefetchInterval(10_000);
   const dashboardPollMs = useAdaptiveRefetchInterval(30_000);
@@ -229,7 +236,7 @@ export function PopsDashboardPage(): JSX.Element {
     <div className="space-y-8">
       <PageHeader
         title="Operations dashboard"
-        subtitle={`Signed in as ${claims?.sub ?? "—"} · Branch ${branch?.name ?? "—"}`}
+        subtitle={`Signed in as ${signedInAs} · Branch ${branch?.name ?? "—"}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -420,6 +427,10 @@ export function PopsDashboardPage(): JSX.Element {
               </section>
             ) : null}
 
+            {branch?.code ? (
+              <AiInsightsPanel branchCode={branch.code} from={fromDate} to={toDate} />
+            ) : null}
+
             {showInsights && metrics ? (
               <DashboardChartsGrid
                 completedOrders={dateFilteredOrders}
@@ -427,10 +438,6 @@ export function PopsDashboardPage(): JSX.Element {
                 pendingTickets={pendingQuery.data ?? []}
                 businessDay={businessDay}
               />
-            ) : null}
-
-            {branch?.code ? (
-              <AiInsightsPanel branchCode={branch.code} from={fromDate} to={toDate} />
             ) : null}
 
             {accountingQuery.data &&

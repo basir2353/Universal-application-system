@@ -149,9 +149,15 @@ export const popsNavItems: PopsNavItem[] = [
   },
   { type: "link", path: "manufacturing", label: "Production" },
   { type: "link", path: "content", label: "Content Updation" },
-  { type: "link", path: "security", label: "Security" },
-  { type: "link", path: "settings", label: "Settings" },
-  { type: "link", path: "printer", label: "Printer" },
+  {
+    type: "group",
+    label: "Settings",
+    children: [
+      { path: "settings", label: "All settings" },
+      { path: "printer", label: "Printer settings" },
+      { path: "security", label: "Security audit" },
+    ],
+  },
   { type: "link", path: "daily-sheet", label: "Daily Sheet" },
   { type: "link", path: "closing", label: "Closing" },
 ];
