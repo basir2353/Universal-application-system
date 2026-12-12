@@ -21,7 +21,10 @@ pnpm --filter @platform/api start
 pnpm --filter @platform/ai-camera-web dev
 ```
 
-Open http://127.0.0.1:5190 — first visit: create organization on the register screen.
+Open http://127.0.0.1:5190 — **sign in only**.
+
+Organizations are created by **Super Admin → Unlock AI Camera** on a business. Login uses that
+business admin email/password (same as ERP).
 
 Optional: `VITE_API_BASE_URL=http://127.0.0.1:3000/aicam`
 

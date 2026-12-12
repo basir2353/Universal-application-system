@@ -74,7 +74,7 @@ function SystemCard({
   );
 }
 
-/** Opens a companion product in a new tab — does not enter Zivra ERP auth/routes. */
+/** Opens a companion product in a new tab — does not enter Azra OS ERP auth/routes. */
 function ExternalProductCard({ product }: { product: ExternalProduct }): JSX.Element {
   return (
     <button
@@ -167,7 +167,7 @@ export function SystemSelectPage(): JSX.Element {
       <header className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-amber-700 dark:text-amber-400">
-            Zivra
+            Azra OS
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Choose your business system
@@ -192,7 +192,7 @@ export function SystemSelectPage(): JSX.Element {
           </h2>
           <p className={`mt-2 max-w-2xl text-sm ${mutedClass}`}>
             Separate products with their own login and database. Opening one does not sign you into
-            Zivra ERP.
+            Azra OS ERP.
           </p>
           <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
             {externalProducts.map((product) => (

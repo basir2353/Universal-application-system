@@ -43,7 +43,7 @@ export function LoginPage(): React.JSX.Element {
     <main className="mz-page auth-page">
       <div className="row-between login-hero">
         <div>
-          <p className="eyebrow">Zivra</p>
+          <p className="eyebrow">Azra OS</p>
           <h1 className="brand">MobiZone</h1>
           <p className="tag">iPhone shop app — syncs with Android APK & desktop EXE.</p>
         </div>

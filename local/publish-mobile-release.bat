@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-REM Publish admin + staff + mobizone APKs + latest-*.json to Zivra mobile update repo.
+REM Publish admin + staff + mobizone APKs + latest-*.json to Azra OS mobile update repo.
 REM Usage: local\publish-mobile-release.bat [version]
 cd /d "%~dp0\.."
 
@@ -25,7 +25,7 @@ if errorlevel 1 (
 echo Publishing %TAG% to %REPO% from %DIR%
 gh release view "%TAG%" --repo "%REPO%" >nul 2>&1
 if errorlevel 1 (
-  gh release create "%TAG%" --repo "%REPO%" --title "Mobile %VER% (auto-update)" --notes "Admin + Staff + MobiZone APKs with Zivra auto-update feeds." "%DIR%\*"
+  gh release create "%TAG%" --repo "%REPO%" --title "Mobile %VER% (auto-update)" --notes "Admin + Staff + MobiZone APKs with Azra OS auto-update feeds." "%DIR%\*"
 ) else (
   gh release upload "%TAG%" --repo "%REPO%" "%DIR%\*" --clobber
 )

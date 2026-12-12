@@ -99,7 +99,7 @@ export function MorePage(): React.JSX.Element {
             Sign out
           </button>
           <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-            Zivra MobiZone Web · v1.1.0
+            Azra OS MobiZone Web · v1.1.0
           </p>
         </section>
       </main>

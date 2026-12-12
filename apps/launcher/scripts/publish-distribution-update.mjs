@@ -44,7 +44,7 @@ const apiHeaders = {
   Accept: "application/vnd.github+json",
   Authorization: `Bearer ${auth.token}`,
   "X-GitHub-Api-Version": "2022-11-28",
-  "User-Agent": "zivra-distribution-updater",
+  "User-Agent": "azraos-distribution-updater",
 };
 
 async function api(method, url, body, extraHeaders = {}) {
@@ -187,8 +187,8 @@ async function main() {
   const tag = `desktop-v${pkg.version}`;
   const release = await ensureRelease(
     tag,
-    `Zivra Distribution ${pkg.version}`,
-    "Zivra Distribution System auto-update assets (BARIQ ERP Solutions).",
+    `Azra OS Distribution ${pkg.version}`,
+    "Azra OS Distribution System auto-update assets (BARIQ ERP Solutions).",
     true,
   );
   const fresh = await api("GET", `https://api.github.com/repos/${owner}/${repo}/releases/tags/${tag}`);

@@ -6,7 +6,7 @@
  *   pnpm build:apk:win            # staff APK (Waiter + Rider) — default
  *   pnpm build:apk:win staff
  *   pnpm build:apk:win admin
- *   pnpm build:apk:win mobizone   # Zivra MobiZone ERP (phone shop)
+ *   pnpm build:apk:win mobizone   # Azra OS MobiZone ERP (phone shop)
  *   pnpm build:apk:win waiter     # legacy single-role
  *   pnpm build:apk:win rider      # legacy single-role
  */
@@ -54,7 +54,7 @@ const VARIANTS = {
     apkName: "mobizone-erp-release.apk",
     packageId: "com.platform.mobizone.erp",
     envVariant: "mobizone",
-    displayName: "Zivra MobiZone ERP",
+    displayName: "Azra OS MobiZone ERP",
   },
 };
 

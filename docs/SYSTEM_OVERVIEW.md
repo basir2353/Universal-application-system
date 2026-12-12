@@ -1,6 +1,6 @@
-# Zivra — Complete System Overview
+# Azra OS — Complete System Overview
 
-**Product brand:** Zivra (BARIQ ERP Solutions)  
+**Product brand:** Azra OS (BARIQ ERP Solutions)  
 **Date:** 11 December 2026  
 **Scope:** How the whole platform works across all business systems, clients, and hosting.
 
@@ -15,7 +15,7 @@
 > One shared NestJS API + PostgreSQL. One launcher UI (web + desktop). Each paying customer = one **Organization** permanently locked to one **systemType**. Staff only see that org’s data. Guests (restaurant) only see that org’s public menu via unique QR.
 
 For deep technical detail (gates, JWT claims, source file map), see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.  
-For restaurant flows and feature lists, see **[ZIVRA_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md](./ZIVRA_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md)**.
+For restaurant flows and feature lists, see **[AZRA_OS_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md](./AZRA_OS_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md)**.
 
 ---
 
@@ -23,7 +23,7 @@ For restaurant flows and feature lists, see **[ZIVRA_MY_POS_BUSINESS_FLOWS_AND_F
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     ZIVRA LAUNCHER                           │
+│                     AZRA OS LAUNCHER                           │
 │         (one SPA / desktop app — universal UI)               │
 ├──────────────────────────┬──────────────────────────────────┤
 │   SUPER ADMIN PLANE      │   TENANT ERP PLANE                 │
@@ -107,7 +107,7 @@ All clients point at the same backend via `VITE_API_BASE_URL` / `EXPO_PUBLIC_API
 | `restaurant` | **Restaurant ERP / Restaurant Management System** | Full-service restaurant: POS, kitchen, tables, menu, inventory, HR, accounting, QR guest menu |
 | `ice-cream-bar` | **Scoops Ice Cream Bar** | Same restaurant family; scoop / parlour oriented |
 | `pharmacy` | **Pharmacy ERP** | Counter POS, medicines, batches, purchases, finance |
-| `distribution` | **Medical Distribution (Zivra Dist)** | Wholesale booking, trade customers, PJP, delivery, collections |
+| `distribution` | **Medical Distribution (Azra OS Dist)** | Wholesale booking, trade customers, PJP, delivery, collections |
 | `general-store` | **General Store ERP** | Retail checkout, products, stock, purchases |
 | `education` | **EducationFlow** | School / academy / college ERP |
 | `mobizone` | **MobiZone ERP** | Mobile buy/sell, IMEI, ledgers |
@@ -269,7 +269,7 @@ Ice Cream Bar shares restaurant-family POS/kitchen/tables APIs with scoop-orient
 - Inventory, schemes/pricing  
 - Finance / accounting  
 
-### 10.3 Medical Distribution (Zivra Dist)
+### 10.3 Medical Distribution (Azra OS Dist)
 
 - Trade customers, order booking / sale window  
 - Pricing schemes  
@@ -356,12 +356,12 @@ Slug does **not** grant POS or admin access.
 
 | Installer | End-user product |
 | --- | --- |
-| Suite | Zivra Universal Management System (all systems + picker) |
-| Restaurant | Zivra Restaurant Management System |
+| Suite | Azra OS Universal Management System (all systems + picker) |
+| Restaurant | Azra OS Restaurant Management System |
 | Ice Cream Bar | Scoops Ice Cream Bar |
-| Pharmacy | Zivra Pharmacy Management System |
-| General Store | Zivra General Store Management System |
-| Distribution | Zivra Distribution System |
+| Pharmacy | Azra OS Pharmacy Management System |
+| General Store | Azra OS General Store Management System |
+| Distribution | Azra OS Distribution System |
 | Education | EducationFlow |
 
 Auto-update feeds (separate GitHub repos): `zivra-desktop-updates`, `zivra-distribution-updates`, `zivra-mobile-updates`, `ice-cream-bar-updates`.
@@ -400,7 +400,7 @@ Open with `/?reset-install=1`, then login as the new business.
 [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 **Where are restaurant business flows?**  
-[ZIVRA_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md](./ZIVRA_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md)
+[AZRA_OS_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md](./AZRA_OS_MY_POS_BUSINESS_FLOWS_AND_FEATURES.md)
 
 ---
 
@@ -420,4 +420,4 @@ Open with `/?reset-install=1`, then login as the new business.
 
 ---
 
-*Complete system overview for Zivra across all verticals. Prefer updating this file for high-level “how the whole platform works” summaries; keep [ARCHITECTURE.md](./ARCHITECTURE.md) as the deep technical master.*
+*Complete system overview for Azra OS across all verticals. Prefer updating this file for high-level “how the whole platform works” summaries; keep [ARCHITECTURE.md](./ARCHITECTURE.md) as the deep technical master.*

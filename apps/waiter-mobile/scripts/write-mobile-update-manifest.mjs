@@ -10,9 +10,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const VARIANTS = {
-  admin: { apkName: "pops-admin-release.apk", label: "Zivra admin" },
-  staff: { apkName: "pops-staff-release.apk", label: "Zivra staff" },
-  mobizone: { apkName: "mobizone-erp-release.apk", label: "Zivra MobiZone ERP" },
+  admin: { apkName: "pops-admin-release.apk", label: "Azra OS admin" },
+  staff: { apkName: "pops-staff-release.apk", label: "Azra OS staff" },
+  mobizone: { apkName: "mobizone-erp-release.apk", label: "Azra OS MobiZone ERP" },
 };
 
 const variant = (process.argv[2] ?? "").trim();

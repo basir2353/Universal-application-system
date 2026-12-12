@@ -65,9 +65,9 @@ const variants = {
     defaultRole: "rider",
     appKind: "staff-locked",
   },
-  /** Zivra MobiZone ERP — phone shop buy/sell APK (same central Railway users as desktop EXE). */
+  /** Azra OS MobiZone ERP — phone shop buy/sell APK (same central Railway users as desktop EXE). */
   mobizone: {
-    name: "Zivra MobiZone ERP",
+    name: "Azra OS MobiZone ERP",
     slug: "mobizone-erp",
     scheme: "mobizone-erp",
     androidPackage: "com.platform.mobizone.erp",

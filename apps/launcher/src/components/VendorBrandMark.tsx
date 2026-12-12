@@ -7,7 +7,7 @@ type Props = {
 };
 
 /**
- * Vendor mark — Zivra product branding for shells / POS chrome.
+ * Vendor mark — Azra OS product branding for shells / POS chrome.
  */
 export function VendorBrandMark({ className = "", compact = false }: Props): JSX.Element {
   return (

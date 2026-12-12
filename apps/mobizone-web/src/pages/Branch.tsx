@@ -56,7 +56,7 @@ export function BranchPage(): React.JSX.Element {
       <header className="mz-navy">
         <div>
           <p className="eyebrow" style={{ color: "var(--accent-bright)" }}>
-            Zivra MobiZone
+            Azra OS MobiZone
           </p>
           <h1>Select branch</h1>
           <p className="sub">Same shops as desktop EXE / Android APK</p>

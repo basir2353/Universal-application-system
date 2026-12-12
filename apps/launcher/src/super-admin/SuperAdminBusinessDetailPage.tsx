@@ -115,7 +115,7 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
         );
       } else {
         setMessage(
-          `Saved. FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${savedPra.praEnabled ? "ON" : "OFF"} (fake ${savedPra.praFakeEnabled ? "ON" : "OFF"} / real ${savedPra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED" : "LOCKED"} — business admins can manage Active/Inactive after refresh.`,
+          `Saved. FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${savedPra.praEnabled ? "ON" : "OFF"} (fake ${savedPra.praFakeEnabled ? "ON" : "OFF"} / real ${savedPra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (login = business admin email/password)" : "LOCKED"} — admins can manage Active/Inactive after refresh.`,
         );
       }
       await qc.invalidateQueries({ queryKey: ["platform"] });
@@ -456,7 +456,8 @@ export function SuperAdminBusinessDetailPage(): JSX.Element {
             <span>
               <span className="block text-sm font-medium">Unlock AI Camera</span>
               <span className={`text-xs ${mutedClass}`}>
-                Admin can turn AI Camera Monitoring Active/Inactive
+                Creates AI Camera login for this business admin (same email/password). Admin can then
+                turn Active/Inactive in Settings.
               </span>
             </span>
           </label>

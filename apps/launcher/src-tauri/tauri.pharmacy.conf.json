@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra Pharmacy Management System",
+  "productName": "Azra OS Pharmacy Management System",
   "identifier": "com.platform.pharmacy",
   "version": "1.0.2",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra Pharmacy Management System"
+        "title": "Azra OS Pharmacy Management System"
       }
     ]
   },
   "bundle": {
     "shortDescription": "Pharmacy POS & ERP by BARIQ ERP Solutions",
-    "longDescription": "Zivra Pharmacy Management System by BARIQ ERP Solutions — counter POS, medicines, batches/expiry, prescriptions, and suppliers.",
+    "longDescription": "Azra OS Pharmacy Management System by BARIQ ERP Solutions — counter POS, medicines, batches/expiry, prescriptions, and suppliers.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

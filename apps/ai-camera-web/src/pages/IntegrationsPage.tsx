@@ -15,7 +15,7 @@ type Integration = {
 
 export function IntegrationsPage({ session }: { session: Session }): JSX.Element {
   const [rows, setRows] = useState<Integration[]>([]);
-  const [name, setName] = useState("Zivra Restaurant ERP");
+  const [name, setName] = useState("Azra OS Restaurant ERP");
   const [kind, setKind] = useState("zivra");
   const [webhookUrl, setWebhookUrl] = useState("");
   const [createdKey, setCreatedKey] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function IntegrationsPage({ session }: { session: Session }): JSX.Element
     <div>
       <h2 className="page-title">Connected systems</h2>
       <p className="page-sub">
-        API keys for Zivra and third-party ERP/POS. Applications stay separate — integrate over REST
+        API keys for Azra OS and third-party ERP/POS. Applications stay separate — integrate over REST
         / webhooks only.
       </p>
 

@@ -1,7 +1,7 @@
 /**
  * Canonical vendor branding shown in window titles, shells, and receipt footers.
  */
-export const SOFTWARE_VENDOR_NAME = "Zivra";
+export const SOFTWARE_VENDOR_NAME = "Azra OS";
 /** Display form used under dashboards / POS chrome. */
 export const SOFTWARE_VENDOR_PHONE_DISPLAY = "";
 /** International form used on receipts (same number as bill footer). */

@@ -1,16 +1,16 @@
-# Zivra My POS System — Complete Business Flows & Features
+# Azra OS My POS System — Complete Business Flows & Features
 
-**Company / product brand:** Zivra (BARIQ ERP Solutions)  
+**Company / product brand:** Azra OS (BARIQ ERP Solutions)  
 **Internal / legacy names:** POPS, Universal Application System, Platform Launcher  
-**Scope of this document:** One consolidated reference for Zivra My POS only — every major business flow, every restaurant function, and the other Zivra verticals in the suite.  
+**Scope of this document:** One consolidated reference for Azra OS My POS only — every major business flow, every restaurant function, and the other Azra OS verticals in the suite.  
 **Source of truth:** Live codebase in `Universal-application-system-` + `backend-system` (routes, nav, architecture, POS, printers).  
 **Date:** 8 December 2026
 
 ---
 
-## 1. What Zivra My POS is
+## 1. What Azra OS My POS is
 
-Zivra is a **multi-vertical ERP / POS platform**:
+Azra OS is a **multi-vertical ERP / POS platform**:
 
 - One **launcher** (web + Windows desktop EXE) and one **hosted API** (NestJS + PostgreSQL).
 - Each paying customer is one **Organization**, permanently locked to one **system type** (e.g. restaurant, pharmacy).
@@ -19,28 +19,28 @@ Zivra is a **multi-vertical ERP / POS platform**:
 
 | Layer | Role |
 | --- | --- |
-| Product brand | **Zivra** |
+| Product brand | **Azra OS** |
 | Desktop / web client | `Universal-application-system-` → Vercel / Tauri EXE |
 | API | `backend-system` → Railway |
 | Staff mobile | `waiter-mobile` (Expo) — waiter, rider, admin, MobiZone |
 
 ---
 
-## 2. Product catalog (Zivra suite)
+## 2. Product catalog (Azra OS suite)
 
 | System ID | Product name | What it does |
 | --- | --- | --- |
 | `restaurant` | **Restaurant ERP / Restaurant Management System** | Full-service restaurant: POS, kitchen, tables, menu, inventory, HR, accounting |
 | `ice-cream-bar` | **Scoops Ice Cream Bar** | Same restaurant family; scoop / parlour oriented |
 | `pharmacy` | Pharmacy ERP | Counter POS, medicines, batches, purchases, finance |
-| `distribution` | Medical Distribution (Zivra Dist) | Wholesale booking, trade customers, PJP, delivery, collections |
+| `distribution` | Medical Distribution (Azra OS Dist) | Wholesale booking, trade customers, PJP, delivery, collections |
 | `general-store` | General Store ERP | Retail checkout, products, stock, purchases |
 | `education` | EducationFlow | School / academy / college ERP |
 | `mobizone` | MobiZone ERP | Mobile buy/sell, IMEI, ledgers |
 | `embroidery` | Embroidery Factory | Factory jobs, machines, piece-rate payroll |
 | `taqreeb` | Taqreeb Hall Management | Marriage halls, bookings, banquets |
 
-**This document focuses on Restaurant (primary), then briefly covers other Zivra systems.**
+**This document focuses on Restaurant (primary), then briefly covers other Azra OS systems.**
 
 ---
 
@@ -430,7 +430,7 @@ Waiter places order on phone
 
 ---
 
-## 7. Other Zivra systems — functions summary
+## 7. Other Azra OS systems — functions summary
 
 ### 7.1 Pharmacy ERP
 
@@ -441,7 +441,7 @@ Waiter places order on phone
 - Finance / accounting  
 - Regulatory-oriented workflows  
 
-### 7.2 Medical Distribution (Zivra Dist)
+### 7.2 Medical Distribution (Azra OS Dist)
 
 - Trade customers  
 - Order booking / sale window  
@@ -515,9 +515,9 @@ Values typically: `allow` / `deny` / `pin` (manager PIN required).
 | `installer:pharmacy` | Pharmacy Management System | Pharmacy only |
 | `installer:general-store` | General Store Management System | Store only |
 | `installer:education` | EducationFlow | Education only |
-| Suite | Zivra Universal / Platform Launcher | All systems + picker |
+| Suite | Azra OS Universal / Platform Launcher | All systems + picker |
 
-Auto-update feeds publish under Zivra GitHub update repos (`zivra-desktop-updates`, etc.).
+Auto-update feeds publish under Azra OS GitHub update repos (`zivra-desktop-updates`, etc.).
 
 ---
 
@@ -552,16 +552,16 @@ Auto-update feeds publish under Zivra GitHub update repos (`zivra-desktop-update
 
 ## 12. Document purpose
 
-This file is the **single** Zivra My POS consolidated reference for:
+This file is the **single** Azra OS My POS consolidated reference for:
 
-1. Product identity (Zivra only)  
+1. Product identity (Azra OS only)  
 2. Full restaurant function list (what each module does)  
 3. All major restaurant business flows and variations  
 4. Shared platform flows (auth, branch, print, sync, tax, closing)  
-5. Brief coverage of other Zivra verticals in the same suite  
+5. Brief coverage of other Azra OS verticals in the same suite  
 
 No other companies’ products are in scope.
 
 ---
 
-*End of document — Zivra My POS System Business Flows & Features*
+*End of document — Azra OS My POS System Business Flows & Features*

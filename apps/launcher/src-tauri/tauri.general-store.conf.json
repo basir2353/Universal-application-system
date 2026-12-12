@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra General Store Management System",
+  "productName": "Azra OS General Store Management System",
   "identifier": "com.platform.generalstore",
   "version": "1.0.2",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra General Store Management System"
+        "title": "Azra OS General Store Management System"
       }
     ]
   },
   "bundle": {
     "shortDescription": "Retail POS & ERP by BARIQ ERP Solutions",
-    "longDescription": "Zivra General Store Management System by BARIQ ERP Solutions — checkout, products, purchases, warehouses, and reports.",
+    "longDescription": "Azra OS General Store Management System by BARIQ ERP Solutions — checkout, products, purchases, warehouses, and reports.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

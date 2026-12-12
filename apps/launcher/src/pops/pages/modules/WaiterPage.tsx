@@ -553,7 +553,7 @@ export function WaiterPage(): JSX.Element {
         }
         const payload = withPrinterProfile(
           {
-            branchName: branch?.name ?? "Zivra",
+            branchName: branch?.name ?? "Azra OS",
             branchCode: branchCode || "—",
             orderRef: ticket.orderRef ?? ticket.ticketRef,
             modeLabel: "Dine-in",
@@ -688,7 +688,7 @@ export function WaiterPage(): JSX.Element {
       const assigned = getWaiterPrinter(branchCode, printUserId);
       const payload: Omit<PrintTicketInput, "kind"> = withPrinterProfile(
         {
-          ...billToPrintInput(branch?.name ?? "Zivra", branchCode || "—", bill),
+          ...billToPrintInput(branch?.name ?? "Azra OS", branchCode || "—", bill),
           printerName: profile?.name ?? assigned?.printerName,
           systemPrinterName: profile?.systemPrinterName ?? assigned?.systemPrinterName,
         },

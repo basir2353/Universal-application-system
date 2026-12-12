@@ -2,7 +2,7 @@
 name = "ai-camera-monitoring"
 version = "0.1.0"
 description = "AI Camera Monitoring desktop shell"
-authors = ["Zivra"]
+authors = ["Azra OS"]
 edition = "2021"
 
 [lib]

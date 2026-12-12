@@ -1,10 +1,10 @@
-# Zivra / Universal Application System — Complete Architecture Guide
+# Azra OS / Universal Application System — Complete Architecture Guide
 
 **This is the single master architecture document** for how the product works: universal control, separate business systems, branches, customer isolation, screens/flows, QR menu, offline sync, and deploy.
 
 | | |
 | --- | --- |
-| **Product brand** | Zivra (`SOFTWARE_VENDOR_NAME`) |
+| **Product brand** | Azra OS (`SOFTWARE_VENDOR_NAME`) |
 | **Frontend repo** | `Universal-application-system-` → Vercel |
 | **Backend repo** | `backend-system` → Railway |
 | **Live API** | `https://backend-system-production-28a3.up.railway.app` |
@@ -38,7 +38,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     ZIVRA LAUNCHER                           │
+│                     AZRA OS LAUNCHER                           │
 │         (one SPA / desktop app — universal UI)               │
 ├──────────────────────────┬──────────────────────────────────┤
 │   SUPER ADMIN PLANE      │   TENANT ERP PLANE                 │
@@ -196,7 +196,7 @@ These stay the same no matter which business system is active:
 
 | Layer | What is shared |
 | --- | --- |
-| Branding | Zivra name/mark |
+| Branding | Azra OS name/mark |
 | Shell | `PopsShell` layout |
 | Header tools | Live API, zoom, theme, alerts, switch/sign-out |
 | Auth | Login, refresh, offline remembered identity |
@@ -566,4 +566,4 @@ A: Open with `/?reset-install=1`, then login as the new business.
 
 ---
 
-*Master architecture doc for Zivra / Universal Application System. Prefer updating this file instead of creating parallel architecture markdowns.*
+*Master architecture doc for Azra OS / Universal Application System. Prefer updating this file instead of creating parallel architecture markdowns.*

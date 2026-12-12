@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra",
+  "productName": "Azra OS",
   "version": "1.0.8",
   "identifier": "com.platform.launcher",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Zivra",
+        "title": "Azra OS",
         "width": 1280,
         "height": 800
       }

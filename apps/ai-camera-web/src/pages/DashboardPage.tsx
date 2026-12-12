@@ -81,7 +81,7 @@ export function DashboardPage({ session }: { session: Session }): JSX.Element {
         <div className="card">
           <h3 style={{ margin: 0 }}>Recent integration events</h3>
           {(data?.recentEvents?.length ?? 0) === 0 ? (
-            <p className="muted">No events yet. Connect a Zivra / ERP system to push occupancy events.</p>
+            <p className="muted">No events yet. Connect an Azra OS / ERP system to push occupancy events.</p>
           ) : (
             <table className="table">
               <thead>

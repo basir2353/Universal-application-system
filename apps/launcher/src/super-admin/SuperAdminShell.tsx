@@ -129,7 +129,7 @@ export function SuperAdminShell(): JSX.Element {
               Control plane
             </p>
             <h1 className="text-base font-semibold tracking-tight text-slate-900 dark:text-white">
-              Zivra Platform
+              Azra OS Platform
             </h1>
           </div>
         </div>

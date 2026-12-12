@@ -100,7 +100,7 @@ export function SuperAdminLicencesPage(): JSX.Element {
       setPraRealEnabled(pra.praRealEnabled);
       setAiCameraMonitoringAllowed(Boolean(saved.aiCameraMonitoringAllowed));
       setTaxMsg(
-        `Saved: FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${pra.praEnabled ? "ON" : "OFF"} (fake ${pra.praFakeEnabled ? "ON" : "OFF"} / real ${pra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED" : "LOCKED"}`,
+        `Saved: FBR ${saved.fbrEnabled ? "ON" : "OFF"} · PRA ${pra.praEnabled ? "ON" : "OFF"} (fake ${pra.praFakeEnabled ? "ON" : "OFF"} / real ${pra.praRealEnabled ? "ON" : "OFF"}) · AI Camera ${saved.aiCameraMonitoringAllowed ? "UNLOCKED (admin email/password)" : "LOCKED"}`,
       );
       await qc.invalidateQueries({ queryKey: ["platform", "businesses"] });
     },
@@ -714,7 +714,8 @@ export function SuperAdminLicencesPage(): JSX.Element {
                               <span>
                                 <span className="font-semibold">Unlock AI Camera</span>
                                 <span className={`mt-1 block text-xs ${mutedClass}`}>
-                                  Admin can turn AI Camera Monitoring Active/Inactive
+                                  Provisions AI Camera org/login with this business admin email and
+                                  password. Admin can then turn Active/Inactive in Settings.
                                 </span>
                               </span>
                             </label>

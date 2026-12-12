@@ -77,14 +77,14 @@ if (setupFiles.length === 0) {
 }
 
 const productHints = {
-  suite: /zivra universal|pops universal|universal management/i,
-  restaurant: /zivra restaurant|restaurant management/i,
+  suite: /azra[\s-]?os[\s-]?universal|zivra universal|pops universal|universal management/i,
+  restaurant: /azra[\s-]?os[\s-]?restaurant|zivra restaurant|restaurant management/i,
   "ice-cream-bar": /scoops|ice\s*cream/i,
-  "general-store": /zivra general|general\s*store|retail/i,
-  pharmacy: /zivra pharmacy|pharmacy management/i,
-  distribution: /zivra distribution|medical distribution|distribution system/i,
+  "general-store": /azra[\s-]?os[\s-]?general|zivra general|general\s*store|retail/i,
+  pharmacy: /azra[\s-]?os[\s-]?pharmacy|zivra pharmacy|pharmacy management/i,
+  distribution: /azra[\s-]?os[\s-]?distribution|zivra distribution|medical distribution|distribution system/i,
   education: /educationflow|education\s*flow|educationflow management|education erp|school.*academy.*college/i,
-  mobizone: /zivra\s*mobizone|mobizone|mobile buy|imei/i,
+  mobizone: /azra[\s-]?os[\s-]?mobizone|zivra\s*mobizone|mobizone|mobile buy|imei/i,
   embroidery: /embroidery|embiodary|factory management/i,
   taqreeb: /taqreeb|hall management|banquet/i,
 };
@@ -159,14 +159,14 @@ const base =
 
 const signature = readFileSync(sigPath, "utf8").trim();
 const notesByEdition = {
-  suite: `Zivra Universal Management System update ${version} (BARIQ ERP Solutions)`,
-  restaurant: `Zivra Restaurant Management System update ${version}`,
+  suite: `Azra OS Universal Management System update ${version} (BARIQ ERP Solutions)`,
+  restaurant: `Azra OS Restaurant Management System update ${version}`,
   "ice-cream-bar": `Scoops Ice Cream Bar update ${version}`,
-  "general-store": `Zivra General Store Management System update ${version}`,
-  pharmacy: `Zivra Pharmacy Management System update ${version}`,
-  distribution: `Zivra Distribution System update ${version} (BARIQ ERP Solutions)`,
+  "general-store": `Azra OS General Store Management System update ${version}`,
+  pharmacy: `Azra OS Pharmacy Management System update ${version}`,
+  distribution: `Azra OS Distribution System update ${version} (BARIQ ERP Solutions)`,
   education: `EducationFlow Management System update ${version} (BARIQ ERP Solutions)`,
-  mobizone: `Zivra MobiZone ERP update ${version}`,
+  mobizone: `Azra OS MobiZone ERP update ${version}`,
   embroidery: `Embroidery Factory Management System update ${version}`,
   taqreeb: `Taqreeb Hall Management update ${version}`,
 };

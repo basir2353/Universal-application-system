@@ -18,25 +18,25 @@ const DESKTOP_FEEDS = {
     manifest: "latest-suite.json",
     label: "Desktop · Universal",
     downloadTag: (v: string) =>
-      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Zivra-Universal-Management-System_${v}_x64-setup.exe`,
+      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Azra-OS-Universal-Management-System_${v}_x64-setup.exe`,
   },
   restaurant: {
     manifest: "latest-restaurant.json",
     label: "Desktop · Restaurant",
     downloadTag: (v: string) =>
-      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Zivra-Restaurant-Management-System_${v}_x64-setup.exe`,
+      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Azra-OS-Restaurant-Management-System_${v}_x64-setup.exe`,
   },
   "general-store": {
     manifest: "latest-general-store.json",
     label: "Desktop · General Store",
     downloadTag: (v: string) =>
-      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Zivra-General-Store-Management-System_${v}_x64-setup.exe`,
+      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Azra-OS-General-Store-Management-System_${v}_x64-setup.exe`,
   },
   pharmacy: {
     manifest: "latest-pharmacy.json",
     label: "Desktop · Pharmacy",
     downloadTag: (v: string) =>
-      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Zivra-Pharmacy-Management-System_${v}_x64-setup.exe`,
+      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Azra-OS-Pharmacy-Management-System_${v}_x64-setup.exe`,
   },
   education: {
     manifest: "latest-education.json",
@@ -48,7 +48,7 @@ const DESKTOP_FEEDS = {
     manifest: "latest-mobizone.json",
     label: "Desktop · MobiZone",
     downloadTag: (v: string) =>
-      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Zivra-MobiZone-ERP_${v}_x64-setup.exe`,
+      `https://github.com/${DESKTOP_REPO}/releases/download/desktop-v${v}/Azra-OS-MobiZone-ERP_${v}_x64-setup.exe`,
   },
   embroidery: {
     manifest: "latest-embroidery.json",
@@ -68,7 +68,7 @@ const DISTRIBUTION_FEED = {
   manifest: "latest-distribution.json",
   label: "Desktop · Distribution",
   downloadTag: (v: string) =>
-    `https://github.com/${DISTRIBUTION_REPO}/releases/download/desktop-v${v}/Zivra-Distribution-System_${v}_x64-setup.exe`,
+    `https://github.com/${DISTRIBUTION_REPO}/releases/download/desktop-v${v}/Azra-OS-Distribution-System_${v}_x64-setup.exe`,
 } as const;
 
 const ICE_CREAM_FEED = {
@@ -93,7 +93,7 @@ const MOBILE_FEEDS = {
   },
   mobizone: {
     manifest: "latest-mobizone.json",
-    label: "Mobile · Zivra MobiZone APK",
+    label: "Mobile · Azra OS MobiZone APK",
     downloadTag: (v: string) =>
       `https://github.com/${MOBILE_REPO}/releases/download/mobile-v${v}/mobizone-erp-release.apk`,
   },

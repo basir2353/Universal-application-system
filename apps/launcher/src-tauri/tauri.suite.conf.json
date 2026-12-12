@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra Universal Management System",
+  "productName": "Azra OS Universal Management System",
   "identifier": "com.platform.pops.suite",
   "version": "1.0.8",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra Universal — Restaurant · Ice Cream · Store · Pharmacy · Distribution"
+        "title": "Azra OS Universal — Restaurant · Ice Cream · Store · Pharmacy · Distribution"
       }
     ]
   },
   "bundle": {
     "shortDescription": "Universal POS & ERP suite by BARIQ ERP Solutions",
-    "longDescription": "Zivra Universal Management System by BARIQ ERP Solutions — Restaurant, Ice Cream Bar, General Store, Pharmacy, and Distribution in one installer. Switch systems after login; includes POS, inventory, printing, pay in/out, tax, and reports.",
+    "longDescription": "Azra OS Universal Management System by BARIQ ERP Solutions — Restaurant, Ice Cream Bar, General Store, Pharmacy, and Distribution in one installer. Switch systems after login; includes POS, inventory, printing, pay in/out, tax, and reports.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

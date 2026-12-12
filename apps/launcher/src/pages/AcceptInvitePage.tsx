@@ -51,7 +51,7 @@ export function AcceptInvitePage(): JSX.Element {
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6">
       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400/90">Zivra</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400/90">Azra OS</p>
         <h1 className="mt-1 text-lg font-semibold text-white">Accept invitation</h1>
 
         {loadError ? (

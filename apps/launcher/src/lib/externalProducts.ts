@@ -1,5 +1,5 @@
 /**
- * Companion products launched from Zivra suite picker.
+ * Companion products launched from Azra OS suite picker.
  * AI Camera Monitoring UI lives in this monorepo (`apps/ai-camera-web`)
  * and talks to backend-system `/aicam` (same Railway API process).
  */
@@ -45,7 +45,7 @@ export function getExternalProducts(): ExternalProduct[] {
       shortName: "AI Cam",
       tagline: "Vision control plane on your backend",
       description:
-        "Multi-brand CCTV, edge devices, and ERP connectors. Runs on the same backend (/aicam) and Universal frontend deploy.",
+        "Multi-brand CCTV, edge devices, and ERP connectors. Super Admin unlocks per business; sign in with that business admin email/password.",
       accentClass: "text-teal-400",
       iconLetter: "AI",
       gradientClass: "from-teal-400 to-cyan-700",

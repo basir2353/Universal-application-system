@@ -48,7 +48,7 @@ export const DIST_REPORT_LOOKS: Array<{
 export const DEFAULT_DIST_REPORT_PRINT: DistReportPrintSettings = {
   look: "brand",
   brandColor: "#0f766e",
-  watermarkText: "ZIVRA DIST",
+  watermarkText: "AZRA OS DIST",
   watermarkOpacity: 0.08,
   showWatermark: true,
   number: {

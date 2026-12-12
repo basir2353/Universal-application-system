@@ -74,7 +74,7 @@ const apiHeaders = {
   Accept: "application/vnd.github+json",
   Authorization: `Bearer ${auth.token}`,
   "X-GitHub-Api-Version": "2022-11-28",
-  "User-Agent": "zivra-desktop-updater",
+  "User-Agent": "azraos-desktop-updater",
 };
 
 async function api(method, url, body, extraHeaders = {}) {
@@ -256,8 +256,8 @@ async function main() {
     const allFiles = [...new Set(pkgs.flatMap((p) => p.files))];
     const release = await ensureRelease(
       tag,
-      `Zivra Desktop ${version}`,
-      `Zivra desktop auto-update assets (BARIQ ERP Solutions) for: ${pkgs.map((p) => p.edition).join(", ")}`,
+      `Azra OS Desktop ${version}`,
+      `Azra OS desktop auto-update assets (BARIQ ERP Solutions) for: ${pkgs.map((p) => p.edition).join(", ")}`,
       true,
     );
     // Refresh release after create so assets list is current

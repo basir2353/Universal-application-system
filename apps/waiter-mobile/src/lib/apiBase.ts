@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 
-/** Same live Railway API as Zivra desktop EXE — all tenants/users are centralized here. */
+/** Same live Railway API as Azra OS desktop EXE — all tenants/users are centralized here. */
 export const LIVE_API_BASE_URL = "https://backend-system-production-28a3.up.railway.app";
 export const LOCAL_API_BASE_URL = "http://127.0.0.1:3000";
 

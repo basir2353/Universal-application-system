@@ -514,7 +514,7 @@ export function SuperAdminBusinessesPage(): JSX.Element {
                 <TaxChip
                   checked={Boolean(form.aiCameraMonitoringAllowed)}
                   title="Unlock AI Camera"
-                  description="Admin can turn AI Camera Monitoring Active/Inactive"
+                  description="Provisions AI Camera login with this business admin email/password"
                   onChange={(checked) =>
                     setForm((f) => ({
                       ...f,

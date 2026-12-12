@@ -21,7 +21,7 @@ extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
   }
 }
 
-rootProject.name = 'Zivra MobiZone ERP'
+rootProject.name = 'Azra OS MobiZone ERP'
 
 dependencyResolutionManagement {
   versionCatalogs {

@@ -220,7 +220,7 @@ function TaxRow({
           type="checkbox"
           checked={aiCameraAllowed}
           onChange={(e) => setAiCamera(e.target.checked)}
-          title="Unlock AI Camera Monitoring for this business"
+          title="Unlock AI Camera — provisions login with business admin email/password"
         />
       </td>
       <td className="px-4 py-3">

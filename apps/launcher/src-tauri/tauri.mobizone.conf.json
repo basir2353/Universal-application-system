@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra MobiZone ERP",
+  "productName": "Azra OS MobiZone ERP",
   "identifier": "com.platform.mobizone",
   "version": "1.0.9",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra MobiZone ERP"
+        "title": "Azra OS MobiZone ERP"
       }
     ]
   },
   "bundle": {
-    "shortDescription": "MobiZone phone shop ERP by Zivra",
-    "longDescription": "Zivra MobiZone ERP — IMEI buy/sell, cash/bank position, WhatsApp receipts, barcode stickers, and shop ledgers.",
+    "shortDescription": "MobiZone phone shop ERP by Azra OS",
+    "longDescription": "Azra OS MobiZone ERP — IMEI buy/sell, cash/bank position, WhatsApp receipts, barcode stickers, and shop ledgers.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

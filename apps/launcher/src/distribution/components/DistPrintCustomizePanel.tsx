@@ -310,7 +310,7 @@ export function DistPrintCustomizePanel({
             label="Watermark text"
             value={reportSettings.watermarkText}
             onChange={(v) => patchReport({ watermarkText: v })}
-            placeholder="ZIVRA DIST"
+            placeholder="AZRA OS DIST"
           />
           <label className="block space-y-1">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">

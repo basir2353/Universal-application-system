@@ -1,10 +1,10 @@
-# Zivra MobiZone Web (iPhone / Safari)
+# Azra OS MobiZone Web (iPhone / Safari)
 
 React SPA for MobiZone — same Railway users as the Android APK and desktop EXE.
 
 ## Design
 
-- Navy + teal shell aligned with Zivra MobiZone ERP mobile
+- Navy + teal shell aligned with Azra OS MobiZone ERP mobile
 - Light / dark theme toggle
 - Bottom nav: **Home · Stock · Sell · More**
 - Safe-area padding for iPhone Safari

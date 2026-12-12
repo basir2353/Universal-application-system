@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra Distribution System",
+  "productName": "Azra OS Distribution System",
   "identifier": "com.platform.distribution",
   "version": "1.0.2",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra Distribution System"
+        "title": "Azra OS Distribution System"
       }
     ]
   },
   "bundle": {
     "shortDescription": "Wholesale & distribution by BARIQ ERP Solutions",
-    "longDescription": "Zivra Distribution System by BARIQ ERP Solutions — order booking, trade customers, deliveries, collections, field force, and territory/PJP.",
+    "longDescription": "Azra OS Distribution System by BARIQ ERP Solutions — order booking, trade customers, deliveries, collections, field force, and territory/PJP.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",

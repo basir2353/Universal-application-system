@@ -1339,7 +1339,7 @@ export function PosPage(): JSX.Element {
     const staffName = formatSessionPrintName(useSessionStore.getState().claims?.sub) || sessionUserLabel;
     return {
       systemId,
-      branchName: branch?.name ?? "Zivra",
+      branchName: branch?.name ?? "Azra OS",
       branchCode: branch?.code ?? "—",
       orderRef,
       modeLabel,
@@ -2092,7 +2092,7 @@ export function PosPage(): JSX.Element {
         });
         const phone = phoneFromBillNotes(bill.notes);
         if (phone || mode === "delivery") {
-          shareBillViaWhatsApp(bill, branch?.name ?? "Zivra", phone);
+          shareBillViaWhatsApp(bill, branch?.name ?? "Azra OS", phone);
         }
         return;
       }
@@ -2105,7 +2105,7 @@ export function PosPage(): JSX.Element {
       });
       const phone = phoneFromBillNotes(bill.notes);
       if (phone || mode === "delivery") {
-        shareBillViaWhatsApp(bill, branch?.name ?? "Zivra", phone);
+        shareBillViaWhatsApp(bill, branch?.name ?? "Azra OS", phone);
       }
     },
     onError: (err: Error) => {

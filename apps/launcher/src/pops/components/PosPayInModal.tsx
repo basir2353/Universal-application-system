@@ -50,7 +50,7 @@ export function PosPayInModal({ onClose, onSuccess }: Props): JSX.Element {
       onSuccess?.(`Pay In recorded: ${formatPkr(row.amountPkr)}`);
       try {
         await printCashMovementSlip({
-          branchName: branch?.name ?? "Zivra",
+          branchName: branch?.name ?? "Azra OS",
           branchCode: branch?.code,
           sessionRef: openSession?.sessionRef,
           type: "paid_in",

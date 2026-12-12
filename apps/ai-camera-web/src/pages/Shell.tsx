@@ -16,7 +16,7 @@ export function Shell({
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-kicker">Zivra ecosystem</div>
+          <div className="brand-kicker">Azra OS ecosystem</div>
           <h1 className="brand-title">AI Camera Monitoring</h1>
           <p className="muted" style={{ margin: "0.4rem 0 0", fontSize: "0.8rem" }}>
             Independent product · {session.organization.name}

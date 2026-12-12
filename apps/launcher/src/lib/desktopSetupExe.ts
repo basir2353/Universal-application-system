@@ -11,19 +11,19 @@ export function isTauriShell(): boolean {
 }
 
 /** Local folder hint shown in UI. */
-export const LOCAL_UPDATES_DIR_HINT = "%LOCALAPPDATA%\\Zivra\\updates";
+export const LOCAL_UPDATES_DIR_HINT = "%LOCALAPPDATA%\\AzraOS\\updates";
 
 export type SetupChannel = "suite" | "distribution" | "education" | "mobizone" | "embroidery" | "taqreeb";
 
 export function setupExeFileName(channel: SetupChannel, version: string): string {
   if (channel === "distribution") {
-    return `Zivra-Distribution-System_${version}_x64-setup.exe`;
+    return `Azra-OS-Distribution-System_${version}_x64-setup.exe`;
   }
   if (channel === "education") {
     return `EducationFlow-Management-System_${version}_x64-setup.exe`;
   }
   if (channel === "mobizone") {
-    return `Zivra-MobiZone-ERP_${version}_x64-setup.exe`;
+    return `Azra-OS-MobiZone-ERP_${version}_x64-setup.exe`;
   }
   if (channel === "embroidery") {
     return `Embroidery-Factory-Management-System_${version}_x64-setup.exe`;
@@ -31,7 +31,7 @@ export function setupExeFileName(channel: SetupChannel, version: string): string
   if (channel === "taqreeb") {
     return `Taqreeb-Hall-Management_${version}_x64-setup.exe`;
   }
-  return `Zivra-Universal-Management-System_${version}_x64-setup.exe`;
+  return `Azra-OS-Universal-Management-System_${version}_x64-setup.exe`;
 }
 
 export function setupExeDownloadUrl(channel: SetupChannel, version: string): string {
@@ -65,7 +65,7 @@ export function currentSetupChannel(): SetupChannel | null {
 }
 
 /**
- * Download setup EXE to local Zivra\updates and open the installer.
+ * Download setup EXE to local AzraOS\updates and open the installer.
  * Falls back to browser tab when not running inside Tauri.
  */
 export async function downloadAndOpenSetupExe(opts: {
@@ -84,7 +84,7 @@ export async function downloadAndOpenSetupExe(opts: {
   return { path: opts.url, mode: "browser" };
 }
 
-/** Open `%LOCALAPPDATA%\Zivra\updates` in Explorer (desktop EXE only). */
+/** Open `%LOCALAPPDATA%\AzraOS\updates` in Explorer (desktop EXE only). */
 export async function openLocalUpdatesFolder(): Promise<string> {
   if (!isTauriShell()) {
     throw new Error("Open folder is only available in the desktop EXE.");

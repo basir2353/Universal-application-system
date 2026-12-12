@@ -1,19 +1,19 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zivra Restaurant Management System",
+  "productName": "Azra OS Restaurant Management System",
   "identifier": "com.platform.restaurant",
   "version": "1.0.2",
   "app": {
     "windows": [
       {
         "label": "main",
-        "title": "Zivra Restaurant Management System"
+        "title": "Azra OS Restaurant Management System"
       }
     ]
   },
   "bundle": {
     "shortDescription": "Restaurant POS & ERP by BARIQ ERP Solutions",
-    "longDescription": "Zivra Restaurant Management System by BARIQ ERP Solutions — POS, kitchen, tables, menu, inventory, HR, and accounting.",
+    "longDescription": "Azra OS Restaurant Management System by BARIQ ERP Solutions — POS, kitchen, tables, menu, inventory, HR, and accounting.",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
